@@ -392,12 +392,16 @@ void paintLampGlow(Canvas canvas, Offset center, double radius) {
   );
 }
 
-/// Where [placed]'s light is, in a room of [room] pixels.
-Offset lampCenter(PlacedThing placed, Size room) {
+/// Where each of [placed]'s lights is, in a room of [room] pixels.
+List<Offset> lampCenters(PlacedThing placed, Size room) {
   final r = placed.rect(room);
-  final glow = placed.item.glow!;
-  final x = placed.flipped ? 1 - glow.dx : glow.dx;
-  return Offset(r.left + r.width * x, r.top + r.height * glow.dy);
+  return [
+    for (final glow in placed.item.lights)
+      Offset(
+        r.left + r.width * (placed.flipped ? 1 - glow.dx : glow.dx),
+        r.top + r.height * glow.dy,
+      ),
+  ];
 }
 
 /// True for things that stand on the floor and cast a soft shadow.
@@ -486,19 +490,16 @@ Future<ui.Image> rasterizeRoom(Room room, Outfit doll, Size pixels) async {
           r,
           Paint()
             ..filterQuality = FilterQuality.medium
-            ..colorFilter = item.glow == null ? tint : null,
+            ..colorFilter = item.isLit ? null : tint,
         );
       }
       canvas.restore();
     }
     if (room.night) {
       for (final placed in room.things) {
-        if (placed.item.glow == null) continue;
-        paintLampGlow(
-          canvas,
-          lampCenter(placed, pixels),
-          105 * unit * placed.scale,
-        );
+        for (final at in lampCenters(placed, pixels)) {
+          paintLampGlow(canvas, at, placed.item.glowSize * unit * placed.scale);
+        }
       }
     }
   });

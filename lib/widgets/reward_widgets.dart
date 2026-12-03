@@ -434,6 +434,110 @@ class DailyGift extends StatelessWidget {
   }
 }
 
+/// The Eid gift: the crescent and lantern drop in, glow, and three stars
+/// fly out. [progress] runs from 0 to 1.
+class EidGift extends StatelessWidget {
+  const EidGift({super.key, required this.progress});
+
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = progress;
+    if (t <= 0 || t >= 1) return const SizedBox.shrink();
+    final drop = Curves.bounceOut.transform((t / 0.3).clamp(0, 1));
+    final glow = Curves.easeOut.transform((t / 0.35).clamp(0, 1));
+    final text = Curves.easeOut.transform(((t - 0.3) / 0.2).clamp(0, 1));
+    final fade = t < 0.85 ? 1.0 : 1 - (t - 0.85) / 0.15;
+    final sway = math.sin(t * 16) * 0.06 * (1 - ((t - 0.3) / 0.7).clamp(0, 1));
+    return IgnorePointer(
+      child: Opacity(
+        opacity: fade,
+        child: SizedBox(
+          key: const Key('eid_gift'),
+          width: 260,
+          height: 300,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              // A warm glow behind the picture.
+              Container(
+                width: 250 * glow,
+                height: 250 * glow,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [Color(0xCCFFE08A), Color(0x00FFC040)],
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 60,
+                child: Transform.translate(
+                  offset: Offset(0, -(1 - drop) * 260),
+                  child: Transform.rotate(
+                    angle: sway,
+                    child: const SizedBox(
+                      width: 150,
+                      height: 150,
+                      child: ArtIcon('assets/svg/themes/eid.svg'),
+                    ),
+                  ),
+                ),
+              ),
+              // Three stars fly out.
+              for (var i = 0; i < 3; i++)
+                Builder(
+                  builder: (context) {
+                    final s = Curves.elasticOut.transform(
+                      ((t - 0.34 - i * 0.07) / 0.4).clamp(0, 1),
+                    );
+                    final angle = -math.pi / 2 + (i - 1) * 0.85;
+                    return Transform.translate(
+                      offset: Offset(
+                        math.cos(angle) * (30 + s * 100),
+                        math.sin(angle) * (30 + s * 100) + 20,
+                      ),
+                      child: Transform.scale(
+                        scale: 0.2 + s * 0.8,
+                        child: const Icon(
+                          Icons.star_rounded,
+                          color: _gold,
+                          size: 64,
+                          shadows: [Shadow(color: _goldDark, blurRadius: 6)],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              Positioned(
+                bottom: 10,
+                child: Opacity(
+                  opacity: text,
+                  child: const Text(
+                    'Eid Mubarak! +3',
+                    key: Key('eid_gift_text'),
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      shadows: [
+                        Shadow(color: Color(0xFF3B2F8F), blurRadius: 8),
+                        Shadow(color: Color(0xFF3B2F8F), blurRadius: 3),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The Star Shop button: a gift box and all the stars she can spend.
 class StarShopButton extends StatelessWidget {
   const StarShopButton({

@@ -30,6 +30,10 @@ enum Slot {
 
   /// Hats (they replace crowns and bows).
   hat,
+
+  /// Hijabs: a head scarf that hides her hair. It replaces hats and crowns;
+  /// tiaras and flower crowns can sit on top.
+  hijab,
 }
 
 /// How an item is drawn. Every shape belongs to exactly one [Slot].
@@ -233,6 +237,32 @@ enum ItemShape {
   handBeachBall,
   handBucket,
   handIceCream,
+  // Ramadan & Eid: festive dresses, kids' kaftans and abayas (worn like a
+  // dress)...
+  eidSparkle,
+  eidEmbroidered,
+  eidTulle,
+  eidGolden,
+  eidPastel,
+  eidGown,
+  eidKaftanFloral,
+  eidKaftanStars,
+  eidKaftanGold,
+  eidAbayaFlowers,
+  eidAbayaCrescent,
+  eidAbayaLace,
+  // ...six hijab styles...
+  hijabWrap,
+  hijabFlower,
+  hijabSporty,
+  hijabSparkle,
+  hijabBow,
+  hijabTwoTone,
+  // ...and accessories in their usual places on her.
+  handFanoos,
+  handGiftBag,
+  neckCrescent,
+  wristGoldBangles,
 }
 
 extension ItemShapeSlot on ItemShape {
@@ -254,6 +284,7 @@ extension ItemShapeSlot on ItemShape {
     if (n.startsWith('pants')) return Slot.pants;
     if (n.startsWith('socks')) return Slot.socks;
     if (n.startsWith('hat')) return Slot.hat;
+    if (n.startsWith('hijab')) return Slot.hijab;
     if (n.startsWith('beach')) return Slot.jacket;
     if (group.isNotEmpty) return Slot.dress;
     return Slot.background;
@@ -268,10 +299,20 @@ extension ItemShapeSlot on ItemShape {
   /// A beach cover-up: it goes over what she wears, sleeves and all.
   bool get isCoverUp => name.startsWith('beach');
 
-  /// Costumes, pajamas, sportswear and beach clothes have their own category
-  /// buttons. Everything else has no group ('').
+  /// A hijab: it hides her hair.
+  bool get isHijab => name.startsWith('hijab');
+
+  /// An Eid dress, kaftan or abaya.
+  bool get isEidClothes => name.startsWith('eid');
+
+  /// The fanoos lantern: it glows and swings gently in her hand.
+  bool get isLantern => this == ItemShape.handFanoos;
+
+  /// Costumes, pajamas, sportswear, beach and Eid clothes have their own
+  /// category buttons. Everything else has no group ('').
   String get group {
     if (isSwimwear || isCoverUp) return 'beach';
+    if (isEidClothes) return 'eid';
     for (final g in const ['costume', 'pajama', 'sport']) {
       if (name.startsWith(g)) return g;
     }
@@ -387,4 +428,5 @@ enum ChallengeTheme {
   space,
   costume,
   summer,
+  eid,
 }

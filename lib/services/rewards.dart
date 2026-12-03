@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/unlockable.dart';
+import 'eid.dart';
 import 'game_settings.dart';
 
 /// Stars and the Star Shop: what she has earned, and what is unlocked.
@@ -23,6 +24,12 @@ class Rewards extends ChangeNotifier {
 
   /// The last day the daily star was given ("2026-11-24").
   static const dailyStarKey = 'daily_star_day';
+
+  /// The last day the Eid gift was given.
+  static const eidGiftKey = 'eid_gift_day';
+
+  /// Stars in the Eid gift.
+  static const eidGiftStars = 3;
 
   /// What day it is (tests set their own clock).
   @visibleForTesting
@@ -102,6 +109,19 @@ class Rewards extends ChangeNotifier {
     if (prefs.getString(dailyStarKey) == today) return false;
     await prefs.setString(dailyStarKey, today);
     await addStars(1);
+    return true;
+  }
+
+  /// On Eid days (Eid al-Fitr and Eid al-Adha) there is an Eid gift of
+  /// [eidGiftStars] stars, once a day. Returns true when it was given now.
+  Future<bool> claimEidGift() async {
+    final today = now();
+    if (eidOn(today) == null) return false;
+    final prefs = await SharedPreferences.getInstance();
+    final day = _day(today);
+    if (prefs.getString(eidGiftKey) == day) return false;
+    await prefs.setString(eidGiftKey, day);
+    await addStars(eidGiftStars);
     return true;
   }
 }

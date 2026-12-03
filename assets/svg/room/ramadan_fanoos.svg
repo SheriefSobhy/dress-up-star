@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="128" viewBox="0 0 64 128"><defs><linearGradient id="g0" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFDE87"/><stop offset="0.45" stop-color="#FFC93D"/><stop offset="1" stop-color="#EBB53F"/></linearGradient><linearGradient id="g1" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFECB6"/><stop offset="0.45" stop-color="#FFE08A"/><stop offset="1" stop-color="#EBC983"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFFDEC"/><stop offset="0.45" stop-color="#FFFBE0"/><stop offset="1" stop-color="#EBE1CF"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F18C99"/><stop offset="0.45" stop-color="#E8465A"/><stop offset="1" stop-color="#D74259"/></linearGradient></defs>
+<path d="M32 0 L32 16" fill="none" stroke="#9A6A2A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="32" cy="18" rx="3" ry="3" fill="url(#g0)" stroke="#C58F44" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M16.4 35.4 L47.6 35.4 L52 64.1 L47.6 87.5 L16.4 87.5 L12 64.1 Z" fill="url(#g1)" stroke="#C59E76" stroke-width="1.6" stroke-linejoin="round"/>
+<ellipse cx="32" cy="61.5" rx="8.4" ry="15.6" fill="url(#g2)"/>
+<path d="M26.8 35.4 L25.2 87.5 M37.2 35.4 L38.8 87.5" fill="none" stroke="#DA4359" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M32 55.5 L33.7 59.2 L37.7 59.6 L34.7 62.4 L35.5 66.3 L32 64.4 L28.5 66.3 L29.3 62.4 L26.3 59.6 L30.3 59.2 Z" fill="url(#g3)" stroke="#B63A57" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M12 35.4 L22 22 L42 22 L52 35.4 Z" fill="url(#g3)" stroke="#B63A57" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M12 87.5 L52 87.5 L46 97.6 L18 97.6 Z" fill="url(#g3)" stroke="#B63A57" stroke-width="1.8" stroke-linejoin="round"/>
+<ellipse cx="32" cy="100.6" rx="2.6" ry="2.6" fill="url(#g0)" stroke="#C58F44" stroke-width="1" stroke-linejoin="round"/>
+<path d="M22 28 L42 28" fill="none" stroke="#F299A4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+</svg>

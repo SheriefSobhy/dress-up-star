@@ -115,6 +115,7 @@ class ItemThumbnail extends StatelessWidget {
         // are shown on her bare ear).
         if (item.slot == Slot.head ||
             item.slot == Slot.hat ||
+            item.slot == Slot.hijab ||
             item.slot == Slot.eyes) {
           final hair = findItem('hair_bob') ?? itemsForSlot(Slot.hair).first;
           wear[Slot.hair] = WornItem(hair, hair.color);

@@ -150,6 +150,10 @@ class _DressUpScreenState extends State<DressUpScreen>
     vsync: this,
     duration: const Duration(milliseconds: 2600),
   );
+  late final AnimationController _eidShow = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3200),
+  );
   GameItem? _unlockedItem;
   GameItem? _neededItem;
 
@@ -401,6 +405,15 @@ class _DressUpScreenState extends State<DressUpScreen>
         return;
       }
     }
+    // On Eid days there is an Eid gift too (once a day).
+    if (mounted && await _rewards.claimEidGift() && mounted) {
+      widget.audio.play(Sfx.unlock);
+      try {
+        await _eidShow.forward(from: 0).orCancel;
+      } on TickerCanceled {
+        return;
+      }
+    }
     // The tutorial waits until the gift has been opened.
     if (mounted) _maybeStartTutorial();
   }
@@ -410,6 +423,7 @@ class _DressUpScreenState extends State<DressUpScreen>
     _rewards.dispose();
     _unlockShow.dispose();
     _needShow.dispose();
+    _eidShow.dispose();
     _giftShow.dispose();
     _categoryScroll.dispose();
     _hintBounce.dispose();
@@ -1052,7 +1066,12 @@ class _DressUpScreenState extends State<DressUpScreen>
             ),
             // Star Shop pictures: unlocking, stars still needed, daily gift.
             AnimatedBuilder(
-              animation: Listenable.merge([_unlockShow, _needShow, _giftShow]),
+              animation: Listenable.merge([
+                _unlockShow,
+                _needShow,
+                _giftShow,
+                _eidShow,
+              ]),
               builder: (context, _) => Stack(
                 fit: StackFit.expand,
                 children: [
@@ -1084,6 +1103,16 @@ class _DressUpScreenState extends State<DressUpScreen>
                         height: min(230.0, size.height * 0.42),
                         child: FittedBox(
                           child: DailyGift(progress: _giftShow.value),
+                        ),
+                      ),
+                    ),
+                  if (_eidShow.isAnimating)
+                    Align(
+                      alignment: const Alignment(0, 0.2),
+                      child: SizedBox(
+                        height: min(300.0, size.height * 0.5),
+                        child: FittedBox(
+                          child: EidGift(progress: _eidShow.value),
                         ),
                       ),
                     ),
@@ -1518,16 +1547,23 @@ class _DressUpScreenState extends State<DressUpScreen>
       category.slots.contains(Slot.dress) && category.group.isEmpty;
 
   Widget _itemRow(GameCategory category) {
-    final items = itemsForCategory(category);
+    var items = itemsForCategory(category);
+    // The Hats category starts with the "Hijab" row, then the hats.
+    final hijabs = items.where((i) => i.slot == Slot.hijab).toList();
+    if (hijabs.isNotEmpty) {
+      items = [...hijabs, ...items.where((i) => i.slot != Slot.hijab)];
+    }
     final accent = darkenForBorder(category.buttonColor);
     final designRow = _hasDesignRow(category);
     final lead = designRow
         ? (_designs.length < maxDesigns ? 1 : 0) + _designs.length
         : 0;
+    // A tag before the hijabs and a divider after them.
+    final extra = hijabs.isEmpty ? 0 : 2;
     return ListView.separated(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-      itemCount: lead + (lead > 0 ? 1 : 0) + items.length,
+      itemCount: lead + (lead > 0 ? 1 : 0) + items.length + extra,
       separatorBuilder: (_, _) => const SizedBox(width: 10),
       itemBuilder: (_, i) {
         if (i < lead) {
@@ -1536,7 +1572,13 @@ class _DressUpScreenState extends State<DressUpScreen>
           return _designCard(_designs[i - (addCard ? 1 : 0)], category);
         }
         if (i == lead && lead > 0) return _designDivider();
-        final item = items[i - lead - (lead > 0 ? 1 : 0)];
+        var at = i - lead - (lead > 0 ? 1 : 0);
+        if (extra > 0) {
+          if (at == 0) return _hijabLabel(category);
+          if (at == hijabs.length + 1) return _designDivider();
+          at -= at > hijabs.length ? 2 : 1;
+        }
+        final item = items[at];
         final worn = _outfit[item.slot];
         final selected = worn?.item.id == item.id;
         final locked = !_rewards.isUnlocked(item);
@@ -1817,6 +1859,41 @@ class _DressUpScreenState extends State<DressUpScreen>
       decoration: BoxDecoration(
         color: const Color(0xFFFF6FA5).withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(2),
+      ),
+    ),
+  );
+
+  /// The start of the Hijab row: a little tag before the six hijabs.
+  Widget _hijabLabel(GameCategory category) => Center(
+    child: Container(
+      key: const Key('hijab_row_label'),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: lighten(category.buttonColor, 0.3),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: darkenForBorder(category.buttonColor),
+          width: 2,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.face_3_rounded,
+            color: darkenForBorder(category.buttonColor),
+            size: 26,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Hijab',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: darkenForBorder(category.buttonColor),
+            ),
+          ),
+        ],
       ),
     ),
   );

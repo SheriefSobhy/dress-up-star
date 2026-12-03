@@ -45,6 +45,7 @@ class DollPart {
     this.shiny = const {},
     this.shineRect,
     this.sleeve,
+    this.lantern = false,
   });
 
   final PartKind kind;
@@ -64,6 +65,10 @@ class DollPart {
 
   /// The color of a long sleeve (the bent elbow is drawn in it).
   final Color? sleeve;
+
+  /// The fanoos lantern: it swings gently from her hand and its light
+  /// breathes (see [kLanternHang]).
+  final bool lantern;
 
   bool get isArm => kind == PartKind.leftArm || kind == PartKind.rightArm;
   bool get isHeld => kind == PartKind.leftHeld || kind == PartKind.rightHeld;
@@ -86,6 +91,11 @@ class DollParts {
   List<ArtLayer> face(Face face) =>
       makeupFaceLayers(makeup, face, faceLayer(face, body), body.eyeShape);
 }
+
+/// Where the fanoos hangs from her hand, and where its light is (doll
+/// space).
+const Offset kLanternHang = Offset(135.5, 252);
+const Offset kLanternLight = Offset(135.5, 295);
 
 /// Earrings come in pairs: the sparkle area covers both ears.
 Rect shineRectFor(ItemShape shape) {
@@ -178,6 +188,7 @@ Future<DollParts> dollParts(Outfit outfit) async {
     Rect rect = kDollFrame,
     double bendTop = 0,
     Color? sleeve,
+    bool lantern = false,
   }) {
     final list = entries.nonNulls.toList();
     if (list.isEmpty && kind != PartKind.face) return;
@@ -198,6 +209,7 @@ Future<DollParts> dollParts(Outfit outfit) async {
         shiny: shiny,
         shineRect: shineRect?.inflate(3),
         sleeve: sleeve,
+        lantern: lantern,
       ),
     );
   }
@@ -311,10 +323,19 @@ Future<DollParts> dollParts(Outfit outfit) async {
     rect: hoodRect,
     bendTop: hoodRect.bottom,
   );
-  // Earrings peek out in front of the hair.
+  // A hijab sits where front hair would (and falls over her shoulders), and
+  // never swings.
+  const hijabRect = Rect.fromLTRB(20, 30, 180, 240);
+  add(
+    PartKind.hair,
+    [item(Slot.hijab)],
+    rect: hijabRect,
+    bendTop: hijabRect.bottom,
+  );
+  // Earrings peek out in front of the hair (not under a hijab).
   add(PartKind.body, [
     plain(browsLayer(outfit.body)),
-    item(Slot.ears),
+    if (outfit[Slot.hijab] == null) item(Slot.ears),
     item(Slot.head),
     item(Slot.hat),
     item(Slot.eyes),
@@ -326,6 +347,7 @@ Future<DollParts> dollParts(Outfit outfit) async {
           ? PartKind.leftHeld
           : PartKind.rightHeld,
       [item(Slot.hand)],
+      lantern: held.item.shape.isLantern,
     );
   }
   return DollParts(parts, makeup: outfit.makeup, body: outfit.body);

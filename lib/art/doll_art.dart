@@ -100,6 +100,21 @@ Rect focusRectFor(ItemShape shape) {
       return const Rect.fromLTRB(112, 214, 192, 302);
     case ItemShape.handIceCream:
       return const Rect.fromLTRB(108, 196, 166, 274);
+    case ItemShape.eidKaftanFloral:
+    case ItemShape.eidKaftanStars:
+    case ItemShape.eidKaftanGold:
+    case ItemShape.eidAbayaFlowers:
+    case ItemShape.eidAbayaCrescent:
+    case ItemShape.eidAbayaLace:
+      return const Rect.fromLTRB(36, 156, 164, 346);
+    case ItemShape.handFanoos:
+      return const Rect.fromLTRB(104, 236, 168, 332);
+    case ItemShape.handGiftBag:
+      return const Rect.fromLTRB(106, 236, 170, 334);
+    case ItemShape.neckCrescent:
+      return const Rect.fromLTRB(60, 152, 140, 222);
+    case ItemShape.wristGoldBangles:
+      return const Rect.fromLTRB(42, 218, 90, 268);
     case ItemShape.pajamaBunny:
       return const Rect.fromLTRB(24, 0, 176, 356);
     case ItemShape.pajamaStars:
@@ -175,6 +190,8 @@ Rect focusRectFor(ItemShape shape) {
       return const Rect.fromLTRB(64, 290, 136, 370);
     case Slot.hat:
       return const Rect.fromLTRB(16, 0, 184, 112);
+    case Slot.hijab:
+      return const Rect.fromLTRB(14, 22, 186, 244);
     case Slot.background:
       return kDollFrame;
   }
@@ -197,10 +214,11 @@ ArtLayer faceLayer(Face face, [DollBody body = DollBody.classic]) =>
 ArtLayer sceneLayer(WornItem bg) =>
     ArtLayer(itemAsset(bg.item.shape), color: bg.color, slot: Slot.background);
 
-/// True when a swim hood or swim cap hides all her hair.
+/// True when a swim hood, swim cap or hijab hides all her hair.
 bool hairCovered(Outfit outfit) => [
   outfit[Slot.dress],
   outfit[Slot.hat],
+  outfit[Slot.hijab],
 ].any((w) => w != null && hairCoveringShapes.contains(w.item.shape));
 
 /// Whose sleeves to draw, innermost first. A jacket's sleeves cover the
@@ -331,11 +349,12 @@ Future<DollRecipe> dollRecipe(
   ];
   final over = <ArtLayer>[
     if (salon != null) salon.last else if (!noHair) ...part(Slot.hair),
-    // A burkini's swim hood.
+    // A burkini's swim hood, or a hijab (it covers her ears too).
     ...part(Slot.dress, '_hood'),
+    ...part(Slot.hijab),
     browsLayer(outfit.body),
     // Earrings peek out in front of the hair.
-    ...part(Slot.ears),
+    if (outfit[Slot.hijab] == null) ...part(Slot.ears),
     ...part(Slot.head),
     ...part(Slot.hat),
     ...part(Slot.eyes),

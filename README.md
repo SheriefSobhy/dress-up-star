@@ -58,6 +58,31 @@ dress and hides socks; cover-ups go over it. Sun hats, swim caps, goggles,
 flip-flops and beach toys are in their usual categories. Hoods and swim caps
 cover her hair. The art is made by `dart run tool/generate_beach_art.dart`.
 
+## Ramadan & Eid
+
+Everything in the pack is free.
+
+- **Eid** button: six Eid dresses (sparkly, embroidered, layered tulle,
+  golden trim, pastel, long party gown), three kids' kaftans and three kids'
+  abayas. They are worn like a dress and can be recolored and patterned.
+- **Hats > Hijab**: six hijab styles (simple wrap, flower pin, sporty, sparkle
+  trim, bow, two-tone). A hijab hides her hair with every hairstyle, doll and
+  skin tone. It replaces hats, crowns and bows (and they replace it); tiaras
+  and flower crowns sit on top of it.
+- Accessories: a fanoos lantern to hold (it glows and swings gently), an Eid
+  gift bag, a crescent-moon necklace and gold bangles.
+- Room Decorating has a **Ramadan** button: string lights, a crescent moon,
+  hanging stars, fanoos lanterns, a khayamiya banner and a plate of dates.
+  The lights and lanterns glow at night.
+- Fashion Show has an **Eid** picture card; every pack item fits it (and the
+  six dresses are party dresses too).
+- On Eid days (Eid al-Fitr, 1 to 3 Shawwal, and Eid al-Adha, 10 to 12 Dhu
+  al-Hijjah, from the offline Hijri calendar in `lib/services/eid.dart`) there
+  is an Eid gift animation once a day that gives 3 stars.
+
+The art is made by `dart run tool/generate_eid_art.dart` (clothes, hijabs and
+accessories) and `dart run tool/generate_room_art.dart` (room things).
+
 ## Star Shop and stars
 
 - Stars come from challenges, plus one star a day the first time the game

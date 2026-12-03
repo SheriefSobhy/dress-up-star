@@ -19,8 +19,8 @@ void main() {
     const counts = {
       'jackets': 6,
       'pants': 5,
-      // With the Beach extras.
-      'hats': 12,
+      // With the Beach extras and the six hijabs.
+      'hats': 18,
       'costumes': 6,
       'pajamas': 4,
       'sportswear': 4,

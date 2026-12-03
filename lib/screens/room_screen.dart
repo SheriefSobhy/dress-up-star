@@ -242,6 +242,7 @@ class _RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
     final side = (room.things.length % 5 - 2) * 0.1;
     final y = switch (item.category) {
       RoomCategory.window || RoomCategory.art => 0.4,
+      _ when item.wall => 0.3,
       RoomCategory.floor => 0.94,
       _ => 0.82 + (room.things.length % 3) * 0.05,
     };
@@ -629,8 +630,8 @@ class _RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
                   key: const Key('room_glow'),
                   painter: _GlowPainter([
                     for (final t in room.things)
-                      if (t.item.glow != null)
-                        (lampCenter(t, _size), 105 * unit * t.scale),
+                      for (final at in lampCenters(t, _size))
+                        (at, t.item.glowSize * unit * t.scale),
                   ]),
                 ),
               ),
@@ -666,7 +667,7 @@ class _RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
       );
     }
     // Lamps stay bright at night.
-    if (room.night && item.glow == null) {
+    if (room.night && !item.isLit) {
       art = ColorFiltered(colorFilter: roomNightFilter, child: art);
     }
     if (item.pane != null) {

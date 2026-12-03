@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="132" viewBox="0 0 90 132"><defs><linearGradient id="g0" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFDE87"/><stop offset="0.45" stop-color="#FFC93D"/><stop offset="1" stop-color="#EBB53F"/></linearGradient><linearGradient id="g1" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFD2E7"/><stop offset="0.45" stop-color="#FFB6D9"/><stop offset="1" stop-color="#EBA4C9"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#C3EEFF"/><stop offset="0.45" stop-color="#9FE3FF"/><stop offset="1" stop-color="#97CCEA"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.45" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EBE5EA"/></linearGradient></defs>
+<path d="M20 0 L20 44" fill="none" stroke="#9A6A2A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 43 L24.2 52.2 L34.3 53.4 L26.8 60.2 L28.8 70.1 L20 65.2 L11.2 70.1 L13.2 60.2 L5.7 53.4 L15.8 52.2 Z" fill="url(#g0)" stroke="#C58F44" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M63 0 L63 65" fill="none" stroke="#9A6A2A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M63 65 L67.8 75.4 L79.2 76.7 L70.8 84.5 L73 95.8 L63 90.2 L53 95.8 L55.2 84.5 L46.8 76.7 L58.2 75.4 Z" fill="url(#g1)" stroke="#C583A9" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M40 0 L40 105" fill="none" stroke="#9A6A2A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 103 L43.7 111 L52.4 112 L45.9 117.9 L47.6 126.5 L40 122.2 L32.4 126.5 L34.1 117.9 L27.6 112 L36.3 111 Z" fill="url(#g2)" stroke="#87A0C2" stroke-width="1.4" stroke-linejoin="round"/>
+<ellipse cx="20" cy="18" rx="2.6" ry="2.6" fill="url(#g3)" stroke="#C5B2C2" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="63" cy="30" rx="2.6" ry="2.6" fill="url(#g3)" stroke="#C5B2C2" stroke-width="1" stroke-linejoin="round"/>
+<ellipse cx="40" cy="60" rx="2.6" ry="2.6" fill="url(#g3)" stroke="#C5B2C2" stroke-width="1" stroke-linejoin="round"/>
+</svg>

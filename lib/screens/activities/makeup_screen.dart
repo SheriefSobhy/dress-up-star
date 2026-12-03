@@ -20,6 +20,7 @@ Outfit closeUpOutfit(Outfit o, {bool glasses = true}) {
   final worn = Map.of(o.worn)
     ..remove(Slot.head)
     ..remove(Slot.hat)
+    ..remove(Slot.hijab)
     ..remove(Slot.hand);
   // A burkini's hood would hide the hair she is working on.
   final dress = worn[Slot.dress];

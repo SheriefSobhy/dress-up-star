@@ -27,6 +27,10 @@ enum RoomCategory {
   /// The doll and her pets.
   friends(Icons.face_3_rounded, Color(0xFFFF6FA8)),
 
+  /// Ramadan: string lights, hangings, fanoos lanterns, a khayamiya banner
+  /// and a plate of dates.
+  ramadan(Icons.nightlight_round, Color(0xFF8E7CE8)),
+
   wallpaper(Icons.wallpaper_rounded, Color(0xFFFF8FC7)),
   floor(Icons.grid_view_rounded, Color(0xFFE0A56B)),
   bed(Icons.bed_rounded, Color(0xFFB79CFF)),
@@ -62,6 +66,9 @@ class RoomItem with Unlockable {
     this.surface = RoomSurface.none,
     this.colors = const [],
     this.glow,
+    this.glows = const [],
+    this.glowSize = 105,
+    this.wall = false,
     this.pane,
     this.paneShape = PaneShape.rect,
     this.petArt,
@@ -87,6 +94,22 @@ class RoomItem with Unlockable {
   /// Lamps: where the light is (0..1 of the item).
   final Offset? glow;
 
+  /// Things with several lights (string lights, lanterns): where each is
+  /// (0..1 of the item).
+  final List<Offset> glows;
+
+  /// How far each light reaches (room units).
+  final double glowSize;
+
+  /// Hangs on the wall (like pictures and windows).
+  final bool wall;
+
+  /// The places (0..1 of the item) where it gives light at night.
+  List<Offset> get lights => [?glow, ...glows];
+
+  /// True for lamps, lanterns and lights: they stay bright at night.
+  bool get isLit => glow != null || glows.isNotEmpty;
+
   /// Windows: the glass (item units).
   final Rect? pane;
   final PaneShape paneShape;
@@ -106,7 +129,9 @@ class RoomItem with Unlockable {
   /// Drawn first to last: on the wall, flat on the floor, then everything
   /// that stands (those lower on the screen in front).
   int get layer {
-    if (category == RoomCategory.window || category == RoomCategory.art) {
+    if (category == RoomCategory.window ||
+        category == RoomCategory.art ||
+        wall) {
       return 0;
     }
     if (category == RoomCategory.floor) return 1;
@@ -275,6 +300,68 @@ final List<RoomItem> roomItems = [
   const RoomItem('art_rocket', RoomCategory.art, w: 70, h: 88),
   const RoomItem('art_sun', RoomCategory.art, w: 78, h: 78),
   const RoomItem('art_bunting', RoomCategory.art, w: 184, h: 52),
+
+  // Ramadan (7): everything that hangs on the wall glows at night.
+  const RoomItem(
+    'ramadan_lights',
+    RoomCategory.ramadan,
+    w: 200,
+    h: 58,
+    wall: true,
+    glowSize: 40,
+    glows: [
+      Offset(0.1, 0.42),
+      Offset(0.25, 0.61),
+      Offset(0.4, 0.72),
+      Offset(0.55, 0.74),
+      Offset(0.7, 0.66),
+      Offset(0.85, 0.49),
+    ],
+  ),
+  const RoomItem(
+    'ramadan_crescent',
+    RoomCategory.ramadan,
+    w: 70,
+    h: 112,
+    wall: true,
+    glowSize: 70,
+    glows: [Offset(0.5, 0.59)],
+  ),
+  const RoomItem(
+    'ramadan_stars',
+    RoomCategory.ramadan,
+    w: 90,
+    h: 132,
+    wall: true,
+    glowSize: 42,
+    glows: [Offset(0.22, 0.44), Offset(0.7, 0.62), Offset(0.44, 0.88)],
+  ),
+  const RoomItem(
+    'ramadan_fanoos',
+    RoomCategory.ramadan,
+    w: 64,
+    h: 128,
+    wall: true,
+    glowSize: 70,
+    glows: [Offset(0.5, 0.48)],
+  ),
+  const RoomItem(
+    'ramadan_fanoos_trio',
+    RoomCategory.ramadan,
+    w: 160,
+    h: 134,
+    wall: true,
+    glowSize: 52,
+    glows: [Offset(0.2, 0.62), Offset(0.5, 0.43), Offset(0.8, 0.65)],
+  ),
+  const RoomItem(
+    'ramadan_banner',
+    RoomCategory.ramadan,
+    w: 150,
+    h: 108,
+    wall: true,
+  ),
+  const RoomItem('ramadan_dates', RoomCategory.ramadan, w: 92, h: 54),
 
   // Pet beds (3).
   const RoomItem('petbed_round', RoomCategory.petBed, w: 100, h: 52),

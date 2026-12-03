@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="112" viewBox="0 0 70 112"><defs><linearGradient id="g0" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFDE87"/><stop offset="0.45" stop-color="#FFC93D"/><stop offset="1" stop-color="#EBB53F"/></linearGradient><linearGradient id="g1" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFF8CE"/><stop offset="0.45" stop-color="#FFF3B0"/><stop offset="1" stop-color="#EBDAA4"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F18C99"/><stop offset="0.45" stop-color="#E8465A"/><stop offset="1" stop-color="#D74259"/></linearGradient></defs>
+<path d="M35 0 L35 26" fill="none" stroke="#9A6A2A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35 26 L14 46 M35 26 L56 46" fill="none" stroke="#9A6A2A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12.9 45.7 A30 30 0 1 0 57.1 45.7 A23.4 23.4 0 0 1 12.9 45.7 Z" fill="url(#g0)" stroke="#C58F44" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M35 53 L37.5 58.5 L43.6 59.2 L39.1 63.3 L40.3 69.3 L35 66.3 L29.7 69.3 L30.9 63.3 L26.4 59.2 L32.5 58.5 Z" fill="url(#g1)" stroke="#C5AA8E" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="35" cy="28" rx="3" ry="3" fill="url(#g0)" stroke="#C58F44" stroke-width="1" stroke-linejoin="round"/>
+<path d="M35 98 L35 104" fill="none" stroke="#9A6A2A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31 104 L39 104 L41 112 L29 112 Z" fill="url(#g2)" stroke="#B63A57" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

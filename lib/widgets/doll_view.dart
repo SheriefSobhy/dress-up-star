@@ -521,6 +521,10 @@ class _DollPainter extends CustomPainter {
     final pic = img.parts[i];
     if (pic == null) return;
     final part = img.doll.parts[i];
+    if (part.lantern && GameMotion.idleLoops && (idle?.value ?? 0) != 0) {
+      _drawLantern(canvas, pic, part, idle!.value);
+      return;
+    }
     if (part.bends) {
       final hair = part.kind == PartKind.hair;
       final swing = hair ? sway.hair : sway.skirt;
@@ -531,6 +535,32 @@ class _DollPainter extends CustomPainter {
       }
     }
     canvas.drawImageRect(pic.image, _src(pic.image), part.rect, _paint);
+  }
+
+  /// The fanoos: its light breathes and it swings gently from her hand.
+  void _drawLantern(Canvas canvas, _PartImage pic, DollPart part, double t) {
+    final wave = 2 * math.pi * t;
+    final glow = 0.5 + 0.5 * math.sin(wave * 3);
+    canvas.save();
+    canvas.translate(kLanternHang.dx, kLanternHang.dy);
+    canvas.rotate(math.sin(wave * 2) * 0.085);
+    canvas.translate(-kLanternHang.dx, -kLanternHang.dy);
+    canvas.drawCircle(
+      kLanternLight,
+      30 + glow * 6,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          kLanternLight,
+          36,
+          [
+            Color.fromRGBO(255, 214, 110, 0.10 + glow * 0.14),
+            const Color(0x00FFC040),
+          ],
+          const [0, 1],
+        ),
+    );
+    canvas.drawImageRect(pic.image, _src(pic.image), part.rect, _paint);
+    canvas.restore();
   }
 
   /// Draws hair or a skirt bent sideways ([swing]) and flared out

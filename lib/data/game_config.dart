@@ -93,6 +93,14 @@ const Set<ChallengeTheme> _beachThemes = {
   ChallengeTheme.summer,
 };
 
+/// Every Ramadan & Eid thing fits the "Eid" picture card; the Eid dresses
+/// are party dresses too.
+const Set<ChallengeTheme> _eidThemes = {ChallengeTheme.eid};
+const Set<ChallengeTheme> _eidPartyThemes = {
+  ChallengeTheme.eid,
+  ChallengeTheme.party,
+};
+
 const List<GameItem> gameItems = [
   // Hair styles
   GameItem(
@@ -1197,6 +1205,139 @@ const List<GameItem> gameItems = [
     color: Color(0xFFFF8FC7),
     price: 4,
   ),
+  // Ramadan & Eid pack (all free).
+  GameItem(
+    id: 'eid_dress_sparkle',
+    themes: _eidPartyThemes,
+    shape: ItemShape.eidSparkle,
+    color: Color(0xFFD873F0),
+  ),
+  GameItem(
+    id: 'eid_dress_embroidered',
+    themes: _eidPartyThemes,
+    shape: ItemShape.eidEmbroidered,
+    color: Color(0xFF5CD6D6),
+  ),
+  GameItem(
+    id: 'eid_dress_tulle',
+    themes: _eidPartyThemes,
+    shape: ItemShape.eidTulle,
+    color: Color(0xFFFF8FC7),
+  ),
+  GameItem(
+    id: 'eid_dress_golden',
+    themes: _eidPartyThemes,
+    shape: ItemShape.eidGolden,
+    color: Color(0xFF8EE08A),
+  ),
+  GameItem(
+    id: 'eid_dress_pastel',
+    themes: _eidPartyThemes,
+    shape: ItemShape.eidPastel,
+    color: Color(0xFFD9C8FF),
+  ),
+  GameItem(
+    id: 'eid_dress_gown',
+    themes: _eidPartyThemes,
+    shape: ItemShape.eidGown,
+    color: Color(0xFF7CB8FF),
+  ),
+  GameItem(
+    id: 'eid_kaftan_floral',
+    themes: _eidThemes,
+    shape: ItemShape.eidKaftanFloral,
+    color: Color(0xFFFFB8D6),
+  ),
+  GameItem(
+    id: 'eid_kaftan_stars',
+    themes: _eidThemes,
+    shape: ItemShape.eidKaftanStars,
+    color: Color(0xFF4F5FB8),
+  ),
+  GameItem(
+    id: 'eid_kaftan_gold',
+    themes: _eidThemes,
+    shape: ItemShape.eidKaftanGold,
+    color: Color(0xFF3FB8A8),
+  ),
+  GameItem(
+    id: 'eid_abaya_flowers',
+    themes: _eidThemes,
+    shape: ItemShape.eidAbayaFlowers,
+    color: Color(0xFFB79CFF),
+  ),
+  GameItem(
+    id: 'eid_abaya_crescent',
+    themes: _eidThemes,
+    shape: ItemShape.eidAbayaCrescent,
+    color: Color(0xFF3A4A8C),
+  ),
+  GameItem(
+    id: 'eid_abaya_lace',
+    themes: _eidThemes,
+    shape: ItemShape.eidAbayaLace,
+    color: Color(0xFFE88AAE),
+  ),
+  GameItem(
+    id: 'hijab_wrap',
+    themes: _eidThemes,
+    shape: ItemShape.hijabWrap,
+    color: Color(0xFFFFB8D6),
+  ),
+  GameItem(
+    id: 'hijab_flower',
+    themes: _eidThemes,
+    shape: ItemShape.hijabFlower,
+    color: Color(0xFFB79CFF),
+  ),
+  GameItem(
+    id: 'hijab_sporty',
+    themes: _eidThemes,
+    shape: ItemShape.hijabSporty,
+    color: Color(0xFF5CD6D6),
+  ),
+  GameItem(
+    id: 'hijab_sparkle',
+    themes: _eidThemes,
+    shape: ItemShape.hijabSparkle,
+    color: Color(0xFFFFFFFF),
+  ),
+  GameItem(
+    id: 'hijab_bow',
+    themes: _eidThemes,
+    shape: ItemShape.hijabBow,
+    color: Color(0xFF8EE08A),
+  ),
+  GameItem(
+    id: 'hijab_two_tone',
+    themes: _eidThemes,
+    shape: ItemShape.hijabTwoTone,
+    color: Color(0xFF7CB8FF),
+  ),
+  GameItem(
+    id: 'hand_fanoos',
+    themes: _eidThemes,
+    shape: ItemShape.handFanoos,
+    color: Color(0xFFFFA45C),
+  ),
+  GameItem(
+    id: 'hand_gift_bag',
+    themes: _eidThemes,
+    shape: ItemShape.handGiftBag,
+    color: Color(0xFFD873F0),
+  ),
+  GameItem(
+    id: 'neck_crescent',
+    themes: _eidThemes,
+    shape: ItemShape.neckCrescent,
+    color: Color(0xFFFFD84D),
+  ),
+  GameItem(
+    id: 'wrist_gold_bangles',
+    themes: _eidThemes,
+    shape: ItemShape.wristGoldBangles,
+    color: Color(0xFFFFD84D),
+  ),
 ];
 
 /// The dresses she designs herself, one per starting shape. They are not in
@@ -1330,6 +1471,14 @@ const List<GameCategory> gameCategories = [
     iconArt: 'assets/svg/icons/beach.svg',
   ),
   GameCategory(
+    id: 'eid',
+    slots: [Slot.dress],
+    group: 'eid',
+    buttonColor: Color(0xFFFFE08A),
+    colors: clothesColors,
+    iconArt: 'assets/svg/icons/eid.svg',
+  ),
+  GameCategory(
     id: 'socks',
     slots: [Slot.socks],
     buttonColor: Color(0xFFFFE3EE),
@@ -1345,7 +1494,7 @@ const List<GameCategory> gameCategories = [
   ),
   GameCategory(
     id: 'hats',
-    slots: [Slot.hat],
+    slots: [Slot.hat, Slot.hijab],
     buttonColor: Color(0xFFFFE9B0),
     colors: clothesColors,
     previewItemId: 'hat_sun',
@@ -1396,9 +1545,14 @@ const Map<Slot, List<Slot>> slotConflicts = {
   Slot.top: [Slot.dress],
   Slot.skirt: [Slot.dress, Slot.pants],
   Slot.pants: [Slot.dress, Slot.skirt],
-  Slot.hat: [Slot.head],
+  Slot.hat: [Slot.head, Slot.hijab],
   Slot.head: [Slot.hat],
+  Slot.hijab: [Slot.hat],
 };
+
+/// Head things that can sit on top of a hijab. Every other thing for her
+/// head (crowns, bows, hats) is replaced by a hijab, and replaces it.
+const Set<ItemShape> hijabToppers = {ItemShape.headTiara, ItemShape.headFlower};
 
 /// Clothes with legs (or that wrap her legs): they stand still with her
 /// instead of swinging like a skirt.
@@ -1425,8 +1579,15 @@ const Set<ItemShape> stiffShapes = {
   ItemShape.swimBurkiniRainbow,
 };
 
-/// Things that cover all her hair: burkini swim hoods and swim caps.
+/// Things that cover all her hair: burkini swim hoods, swim caps and every
+/// hijab (see also `ItemShapeSlot.isHijab`).
 const Set<ItemShape> hairCoveringShapes = {
+  ItemShape.hijabWrap,
+  ItemShape.hijabFlower,
+  ItemShape.hijabSporty,
+  ItemShape.hijabSparkle,
+  ItemShape.hijabBow,
+  ItemShape.hijabTwoTone,
   ItemShape.swimBurkiniWaves,
   ItemShape.swimBurkiniFlower,
   ItemShape.swimBurkiniRainbow,
@@ -1463,6 +1624,12 @@ const Set<ItemShape> longSleeveShapes = {
   ItemShape.swimBurkiniFlower,
   ItemShape.swimBurkiniRainbow,
   ItemShape.beachRobe,
+  ItemShape.eidKaftanFloral,
+  ItemShape.eidKaftanStars,
+  ItemShape.eidKaftanGold,
+  ItemShape.eidAbayaFlowers,
+  ItemShape.eidAbayaCrescent,
+  ItemShape.eidAbayaLace,
 };
 
 /// When switching to another item in these slots, keep the chosen color
@@ -1507,6 +1674,12 @@ const Set<ItemShape> shinyShapes = {
   ItemShape.socksGlitter,
   ItemShape.swimMermaid,
   ItemShape.shoesJellySparkle,
+  ItemShape.eidSparkle,
+  ItemShape.eidGolden,
+  ItemShape.eidGown,
+  ItemShape.hijabSparkle,
+  ItemShape.neckCrescent,
+  ItemShape.wristGoldBangles,
 };
 
 // ---------------------------------------------------------------------------
@@ -1549,6 +1722,7 @@ const Map<ChallengeTheme, List<Color>> themeCardColors = {
   ChallengeTheme.space: [Color(0xFF2E2A6E), Color(0xFF7B5FC4)],
   ChallengeTheme.costume: [Color(0xFFFFD6A8), Color(0xFFD9C2FF)],
   ChallengeTheme.summer: [Color(0xFFFFF3A8), Color(0xFFA8E8FF)],
+  ChallengeTheme.eid: [Color(0xFF3B2F8F), Color(0xFFFFD98A)],
 };
 
 /// The themes of the Challenge button.
@@ -1583,6 +1757,11 @@ const Map<ChallengeTheme, Set<String>> extraThemeItems = {
     'shop_wings_butterfly', 'shop_wings_fairy', 'shop_unicorn_headband',
     'shop_pajama_bunny', 'dress_mermaid', 'dress_fairy', 'dress_strawberry',
     'head_crown', 'hand_wand', 'shoes_boots', 'bg_castle', 'bg_candy', //
+  },
+  // The Eid pack is tagged on its items; these old things go with it too
+  // (a starry night sky, tiaras and flower crowns sit on a hijab).
+  ChallengeTheme.eid: {
+    'bg_night', 'head_tiara', 'head_flower', 'ears_star', 'neck_pearl', //
   },
 };
 

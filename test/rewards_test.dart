@@ -116,8 +116,9 @@ void main() {
           ItemShape.bgUnicorn,
         ]),
       );
-      // Everything from before stays free, and so do 32 beach things.
-      expect(gameItems.where((i) => !i.isSpecial).length, 111 + 32);
+      // Everything from before stays free, and so do 32 beach things and the
+      // 22 Ramadan & Eid things.
+      expect(gameItems.where((i) => !i.isSpecial).length, 111 + 32 + 22);
     });
 
     test('every new drawing exists', () async {

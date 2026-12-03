@@ -60,7 +60,9 @@ class Outfit {
     this.room,
     DressDesign? design,
   }) : worn = Map.unmodifiable(worn),
-       design = (worn[Slot.dress]?.item.shape.isDesign ?? false) ? design : null;
+       design = (worn[Slot.dress]?.item.shape.isDesign ?? false)
+           ? design
+           : null;
 
   /// What the doll wears when the game starts.
   factory Outfit.starter() {
@@ -230,6 +232,16 @@ class Outfit {
     final next = Map<Slot, WornItem>.from(worn);
     for (final other in slotConflicts[item.slot] ?? const <Slot>[]) {
       next.remove(other);
+    }
+    // A hijab replaces crowns and bows (not tiaras or flower crowns), and
+    // those replace a hijab.
+    if (item.slot == Slot.hijab) {
+      final head = next[Slot.head];
+      if (head != null && !hijabToppers.contains(head.item.shape)) {
+        next.remove(Slot.head);
+      }
+    } else if (item.slot == Slot.head && !hijabToppers.contains(item.shape)) {
+      next.remove(Slot.hijab);
     }
     final previous = worn[item.slot];
     final keepColor =

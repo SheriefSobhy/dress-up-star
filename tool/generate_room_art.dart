@@ -992,7 +992,216 @@ void _pets() {
   });
 }
 
+// ---------------------------------------------------------------- Ramadan
+
+/// A crescent of outer radius [r] at ([cx], [cy]) opening towards [rot]
+/// degrees (0 = right, -90 = up).
+void _crescent(Art a, num cx, num cy, num r, num rot, String color) {
+  final inner = r * 0.78;
+  final d = r * 0.42;
+  final x = (d * d + r * r - inner * inner) / (2 * d);
+  final y = math.sqrt(r * r - x * x);
+  final c = math.cos(rot * math.pi / 180), s = math.sin(rot * math.pi / 180);
+  String p(num px, num py) =>
+      '${n(cx + px * c - py * s)} ${n(cy + px * s + py * c)}';
+  a.path(
+    'M${p(x, -y)} A${n(r)} ${n(r)} 0 1 0 ${p(x, y)} '
+    'A${n(inner)} ${n(inner)} 0 0 1 ${p(x, -y)} Z',
+    color,
+  );
+}
+
+/// A hanging fanoos: [w] wide and [h] tall from its cap down, hanging from
+/// a string that starts at the top of the picture.
+void _fanoos(Art a, double cx, double top, double w, double h, String color) {
+  final cap = h * 0.16, body = h * 0.62, base = h * 0.12;
+  final half = w / 2;
+  a.stroke('M${n(cx)} 0 L${n(cx)} ${n(top - 6)}', '#9A6A2A', 1.6);
+  a.ball(cx, top - 4, 3, gold, line: 1.2);
+  // The glowing glass.
+  final glassTop = top + cap, glassBottom = glassTop + body;
+  a.path(
+    'M${n(cx - half * .78)} ${n(glassTop)} L${n(cx + half * .78)} ${n(glassTop)} '
+        'L${n(cx + half)} ${n(glassTop + body * .55)} L${n(cx + half * .78)} ${n(glassBottom)} '
+        'L${n(cx - half * .78)} ${n(glassBottom)} L${n(cx - half)} ${n(glassTop + body * .55)} Z',
+    '#FFE08A',
+    line: 1.6,
+  );
+  a.oval(cx, glassTop + body * .5, half * .42, body * .3, '#FFFBE0', line: 0);
+  a.stroke(
+    'M${n(cx - half * .26)} ${n(glassTop)} L${n(cx - half * .34)} ${n(glassBottom)} '
+    'M${n(cx + half * .26)} ${n(glassTop)} L${n(cx + half * .34)} ${n(glassBottom)}',
+    deep(color, .1),
+    1.2,
+  );
+  a.star(cx, glassTop + body * .5, half * .3, color, line: .8);
+  // Cap, base and tip.
+  a.path(
+    'M${n(cx - half)} ${n(glassTop)} L${n(cx - half * .5)} ${n(top)} '
+    'L${n(cx + half * .5)} ${n(top)} L${n(cx + half)} ${n(glassTop)} Z',
+    color,
+  );
+  a.path(
+    'M${n(cx - half)} ${n(glassBottom)} L${n(cx + half)} ${n(glassBottom)} '
+    'L${n(cx + half * .7)} ${n(glassBottom + base)} L${n(cx - half * .7)} ${n(glassBottom + base)} Z',
+    color,
+  );
+  a.ball(cx, glassBottom + base + 3, 2.6, gold, line: 1);
+  a.stroke(
+    'M${n(cx - half * .5)} ${n(top + cap * .45)} L${n(cx + half * .5)} ${n(top + cap * .45)}',
+    light(color),
+    1.2,
+    opacity: .8,
+  );
+}
+
+String _star8(num cx, num cy, num r, num inner) {
+  final d = StringBuffer();
+  for (var i = 0; i < 16; i++) {
+    final a = -math.pi / 2 + i * math.pi / 8;
+    final rr = i.isEven ? r : inner;
+    d.write(
+      '${i == 0 ? 'M' : 'L'}${n(cx + math.cos(a) * rr)} ${n(cy + math.sin(a) * rr)} ',
+    );
+  }
+  return '${d}Z';
+}
+
+void _ramadan() {
+  const navy = '#3B4FA8';
+  const teal = '#2FB8A8';
+  const ruby = '#E8465A';
+  const sun = '#FFC93D';
+
+  // String lights: a wire that droops, with colorful bulbs.
+  draw('ramadan_lights', 200, 58, (a) {
+    const sag = 26.0;
+    double y(double t) => 6 + 4 * sag * t * (1 - t);
+    a.stroke('M6 6 Q100 ${n(6 + 2 * sag)} 194 6', '#6A5A7A', 1.8);
+    final colors = [sun, pink, mint, sky, orange, lilac];
+    const at = [.1, .25, .4, .55, .7, .85];
+    for (var i = 0; i < at.length; i++) {
+      final t = (at[i] * 200 - 6) / 188;
+      final x = at[i] * 200, cy = y(t);
+      a.box(x - 2.4, cy - 1, 4.8, 7, '#6A5A7A', r: 1.2, line: 0);
+      a.oval(x, cy + 11, 5.6, 7.4, colors[i % colors.length], line: 1.2);
+      a.oval(x - 1.8, cy + 8.6, 1.5, 2.4, white, line: 0, opacity: .8);
+      print('light ${at[i]}: ${((cy + 11) / 58).toStringAsFixed(2)}');
+    }
+  });
+
+  // A crescent moon with a little star.
+  draw('ramadan_crescent', 70, 112, (a) {
+    a.stroke('M35 0 L35 26', '#9A6A2A', 1.6);
+    a.stroke('M35 26 L14 46 M35 26 L56 46', '#9A6A2A', 1.2);
+    _crescent(a, 35, 66, 30, -90, sun);
+    a.star(35, 62, 9, '#FFF3B0', line: 1.2);
+    a.ball(35, 28, 3, gold, line: 1);
+    a.stroke('M35 98 L35 104', '#9A6A2A', 1.4);
+    a.path('M31 104 L39 104 L41 112 L29 112 Z', ruby, line: 1.2);
+  });
+
+  // Hanging stars on strings of different lengths.
+  draw('ramadan_stars', 90, 132, (a) {
+    a.stroke('M20 0 L20 44', '#9A6A2A', 1.4);
+    a.star(20, 58, 15, sun, line: 1.4);
+    a.stroke('M63 0 L63 65', '#9A6A2A', 1.4);
+    a.star(63, 82, 17, '#FFB6D9', line: 1.4);
+    a.stroke('M40 0 L40 105', '#9A6A2A', 1.4);
+    a.star(40, 116, 13, '#9FE3FF', line: 1.4);
+    for (final (x, y) in [(20.0, 18.0), (63.0, 30.0), (40.0, 60.0)]) {
+      a.ball(x, y, 2.6, white, line: 1);
+    }
+  });
+
+  // One big lantern, and three lanterns on strings.
+  draw('ramadan_fanoos', 64, 128, (a) {
+    _fanoos(a, 32, 22, 40, 84, ruby);
+  });
+  draw('ramadan_fanoos_trio', 160, 134, (a) {
+    _fanoos(a, 32, 56, 34, 58, teal);
+    _fanoos(a, 80, 22, 44, 76, ruby);
+    _fanoos(a, 128, 60, 34, 58, '#B77CFF');
+  });
+
+  // A khayamiya (Cairo tentmaker's appliqué) wall banner.
+  draw('ramadan_banner', 150, 108, (a) {
+    a.box(8, 2, 134, 7, '#8A5A2A', r: 3.5);
+    a.stroke('M20 2 L20 0 M130 2 L130 0', '#6A5A7A', 1.4);
+    a.path(
+      'M14 9 L136 9 L136 88 L124 98 L112 88 L100 98 L88 88 L75 98 L62 88 L50 98 L38 88 L26 98 L14 88 Z',
+      ruby,
+      line: 1.8,
+    );
+    a.path('M22 16 L128 16 L128 82 L22 82 Z', navy, line: 1.2);
+    // A star in the middle, with petals.
+    a.path(_star8(75, 49, 29, 17), sun, line: 1.2);
+    a.path(_star8(75, 49, 18, 10), teal, line: 1);
+    a.ball(75, 49, 7, '#FFF3B0', line: 1.2);
+    for (final (x, y) in [
+      (31.0, 25.0),
+      (119.0, 25.0),
+      (31.0, 73.0),
+      (119.0, 73.0),
+    ]) {
+      a.path(
+        'M${n(x - 6)} ${n(y - 6)} L${n(x + 6)} ${n(y - 6)} L${n(x - 6)} ${n(y + 6)} Z',
+        sun,
+        line: 1,
+      );
+    }
+    for (var i = 0; i < 5; i++) {
+      a.path(
+        'M${n(30 + i * 22)} 90 L${n(41 + i * 22)} 90 L${n(35.5 + i * 22)} 84 Z',
+        i.isEven ? sun : teal,
+        line: .8,
+      );
+    }
+  });
+
+  // A plate of dates.
+  draw('ramadan_dates', 92, 54, (a) {
+    a.oval(46, 40, 44, 11, '#FFF3E0');
+    a.oval(46, 38, 34, 7, '#FFFFFF', line: 1);
+    for (var i = 0; i < 12; i++) {
+      a.stroke(
+        'M${n(16 + i * 5.4)} 38 l2.4 0',
+        i.isEven ? '#5BA8E8' : '#E8465A',
+        2,
+      );
+    }
+    const dates = [
+      (28.0, 32.0, 14.0),
+      (45.0, 34.0, 4.0),
+      (62.0, 32.0, -12.0),
+      (36.0, 24.0, 6.0),
+      (54.0, 24.0, -8.0),
+      (46.0, 16.0, 10.0),
+      (22.0, 36.0, 24.0),
+      (70.0, 36.0, -24.0),
+      (40.0, 30.0, -4.0),
+      (52.0, 31.0, 8.0),
+    ];
+    for (final (x, y, turn) in dates) {
+      a.oval(x, y, 9, 5.6, '#7A4A2A', turn: turn);
+      a.oval(
+        x - 2,
+        y - 1.8,
+        3,
+        1.6,
+        '#B07A4A',
+        line: 0,
+        opacity: .8,
+        turn: turn,
+      );
+    }
+    a.path('M46 8 q8 -8 14 -3 q-6 8 -14 3 Z', green, line: 1);
+    _crescent(a, 82, 20, 7, -30, sun);
+  });
+}
+
 void main() {
+  _ramadan();
   _rugs();
   _beds();
   _storage();
