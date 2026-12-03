@@ -32,6 +32,19 @@ Future<void> reveal(WidgetTester tester, String key) async {
       ? 'item_row'
       : null;
   if (row != null) {
+    final rowScrollable = find.descendant(
+      of: find.byKey(Key(row)),
+      matching: find.byType(Scrollable),
+    );
+    // Lists are lazy and may already be scrolled past the target: go back to
+    // the start first (scrollUntilVisible only scrolls one way).
+    if (find.byKey(Key(key)).evaluate().isEmpty) {
+      for (var i = 0; i < 60; i++) {
+        await tester.drag(rowScrollable, const Offset(600, 0));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
     await tester.scrollUntilVisible(
       find.byKey(Key(key)),
       80,
