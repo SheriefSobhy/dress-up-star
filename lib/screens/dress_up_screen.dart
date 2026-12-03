@@ -1194,15 +1194,26 @@ class _DressUpScreenState extends State<DressUpScreen>
                     ],
                   ),
                   SizedBox(height: gap),
-                  DesignButton(
-                    key: const Key('design_button'),
-                    size: buttonSize,
-                    onTap: _openDesign,
-                  ),
-                  SizedBox(height: gap + 4),
-                  ActivitiesButton(
-                    size: size.width < 380 ? 68 : 78,
-                    onTap: _openActivities,
+                  // Side by side on short screens, so nothing grows up
+                  // under the top buttons.
+                  Flex(
+                    direction: tight ? Axis.horizontal : Axis.vertical,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: tight
+                        ? CrossAxisAlignment.end
+                        : CrossAxisAlignment.start,
+                    children: [
+                      DesignButton(
+                        key: const Key('design_button'),
+                        size: buttonSize,
+                        onTap: _openDesign,
+                      ),
+                      SizedBox(width: gap, height: gap + 4),
+                      ActivitiesButton(
+                        size: size.width < 380 ? 68 : 78,
+                        onTap: _openActivities,
+                      ),
+                    ],
                   ),
                 ],
               ),
