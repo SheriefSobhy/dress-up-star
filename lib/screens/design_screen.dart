@@ -797,10 +797,7 @@ class _DesignScreenState extends State<DesignScreen>
 
   Widget _decoratePanel(bool small) {
     // Seven buttons share a row in the sticker view.
-    final size = math.min(
-      48.0,
-      (MediaQuery.sizeOf(context).width - 48) / 7,
-    );
+    final size = math.min(48.0, (MediaQuery.sizeOf(context).width - 48) / 7);
     final modes = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1039,7 +1036,9 @@ class _DesignScreenState extends State<DesignScreen>
           fit: StackFit.expand,
           children: [
             ColoredBox(
-              color: const Color(0xFFFFF0F8).withValues(alpha: math.min(1, t * 5)),
+              color: const Color(
+                0xFFFFF0F8,
+              ).withValues(alpha: math.min(1, t * 5)),
             ),
             Center(
               child: Transform.rotate(

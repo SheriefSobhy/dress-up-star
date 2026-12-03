@@ -55,10 +55,8 @@ List<int> _at(ByteData data, Offset p) {
 }
 
 /// Any text on the design screen (there must be none: pictures only).
-Finder _texts() => find.descendant(
-  of: find.byType(DesignScreen),
-  matching: find.byType(Text),
-);
+Finder _texts() =>
+    find.descendant(of: find.byType(DesignScreen), matching: find.byType(Text));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

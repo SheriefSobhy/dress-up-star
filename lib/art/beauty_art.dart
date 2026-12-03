@@ -128,12 +128,7 @@ void paintMakeupUnder(Canvas canvas, Makeup m) {
 }
 
 /// Lipstick, eyelashes and stickers: drawn over the face.
-void paintMakeupOver(
-  Canvas canvas,
-  Makeup m,
-  Face face, [
-  int eyeShape = 0,
-]) {
+void paintMakeupOver(Canvas canvas, Makeup m, Face face, [int eyeShape = 0]) {
   if (!m.lips.isEmpty) {
     for (final c in usedColors(m.lips, lipsZone.length)) {
       final color = lipstickColors[c].color;
