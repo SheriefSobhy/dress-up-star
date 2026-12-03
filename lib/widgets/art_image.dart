@@ -71,6 +71,29 @@ class _ArtImageState extends State<ArtImage> {
   }
 }
 
+/// A small picture of one of her own dress designs, on the doll.
+class DesignThumbnail extends StatelessWidget {
+  const DesignThumbnail({super.key, required this.design});
+
+  final DressDesign design;
+
+  @override
+  Widget build(BuildContext context) {
+    return ArtImage(
+      cacheKey: 'design|${design.key}',
+      draw: (pixels) async {
+        final recipe = await dollRecipe(Outfit({}).wearDesign(design));
+        return rasterizeDoll(
+          recipe.flat(Face.open),
+          focusRectFor(design.itemShape),
+          pixels,
+          depth: true,
+        );
+      },
+    );
+  }
+}
+
 /// A small picture of one item (zoomed in on the doll, or the scene).
 class ItemThumbnail extends StatelessWidget {
   const ItemThumbnail({super.key, required this.item, required this.color});

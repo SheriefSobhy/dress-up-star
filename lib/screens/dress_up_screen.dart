@@ -13,6 +13,7 @@ import '../models/outfit.dart';
 import '../painting/confetti_painter.dart';
 import '../painting/shapes.dart';
 import '../painting/sparkle_painter.dart';
+import '../services/designs_storage.dart';
 import '../services/dolls_storage.dart';
 import '../services/game_audio.dart';
 import '../services/game_settings.dart';
@@ -23,6 +24,7 @@ import '../widgets/art_image.dart';
 import '../widgets/big_round_button.dart';
 import '../widgets/challenge_widgets.dart';
 import '../widgets/confirm_delete.dart';
+import '../widgets/design_widgets.dart';
 import '../widgets/doll_strip.dart';
 import '../widgets/doll_view.dart';
 import '../widgets/fashion_show_widgets.dart';
@@ -32,6 +34,7 @@ import '../widgets/scene_background.dart';
 import '../widgets/tutorial_overlay.dart';
 import 'activities/activity_picker.dart';
 import 'creator_screen.dart';
+import 'design_screen.dart';
 import 'fashion_show_screen.dart';
 import 'gallery_screen.dart';
 import 'room_screen.dart';
@@ -69,6 +72,10 @@ class _DressUpScreenState extends State<DressUpScreen>
     _dolls = _dolls.dress(look);
     _saveDolls();
   }
+
+  /// Her own dress designs (shared by all dolls).
+  List<DressDesign> _designs = const [];
+  final DesignsStorage _designsStorage = DesignsStorage();
 
   int _categoryIndex = 0;
 
@@ -211,6 +218,7 @@ class _DressUpScreenState extends State<DressUpScreen>
     });
     _loadRewards();
     _loadDolls();
+    _loadDesigns();
     widget.audio.load();
     _categoryScroll.addListener(_onCategoryScroll);
     _maybeShowScrollHint();
@@ -225,6 +233,95 @@ class _DressUpScreenState extends State<DressUpScreen>
       _dolls = dolls;
       _dollsLoaded = true;
     });
+  }
+
+  // ---------------------------------------------------------------- designs
+
+  Future<void> _loadDesigns() async {
+    final designs = await _designsStorage.load();
+    if (mounted) setState(() => _designs = designs);
+  }
+
+  /// "Design your own dress" (or edit one of the saved designs).
+  Future<void> _openDesign({DressDesign? edit}) async {
+    if (edit == null && _designs.length >= maxDesigns) {
+      // Full: show the row, so a design can be deleted to make room.
+      widget.audio.play(Sfx.notYet);
+      final dresses = gameCategories.indexWhere(
+        (c) => c.slots.contains(Slot.dress) && c.group.isEmpty,
+      );
+      if (dresses >= 0) setState(() => _categoryIndex = dresses);
+      return;
+    }
+    widget.audio.play(Sfx.tap);
+    _stopDance();
+    final saved = await Navigator.of(context).push<DressDesign>(
+      MaterialPageRoute(
+        builder: (_) => DesignScreen(
+          audio: widget.audio,
+          storage: _designsStorage,
+          initial: edit,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    await _loadDesigns();
+    if (!mounted || saved == null) return;
+    setState(() {
+      // Every doll wearing the edited design gets the new version; the new
+      // (or edited) design goes on the doll on stage.
+      _dolls = _dolls.updateDesign(saved);
+      _outfit = _outfit.wearDesign(saved);
+      _activeSlot = Slot.dress;
+      final dresses = gameCategories.indexWhere(
+        (c) => c.slots.contains(Slot.dress) && c.group.isEmpty,
+      );
+      if (dresses >= 0) _categoryIndex = dresses;
+    });
+    widget.audio.play(Sfx.itemOn);
+    _celebrate(focusRectFor(saved.itemShape).center);
+    if (_categoryScroll.hasClients) _categoryScroll.jumpTo(0);
+  }
+
+  void _tapDesign(DressDesign design) {
+    _tutorialDone(TutorialStep.tapItem);
+    final wearing = _outfit.isWearingDesign(design);
+    setState(() {
+      _outfit = wearing
+          ? _outfit.remove(Slot.dress)
+          : _outfit.wearDesign(design);
+      _activeSlot = Slot.dress;
+    });
+    if (wearing) {
+      widget.audio.play(Sfx.itemOff);
+      _bounce.forward(from: 0);
+      setState(() => _nudge++);
+    } else {
+      widget.audio.play(Sfx.itemOn);
+      _celebrate(focusRectFor(design.itemShape).center);
+    }
+  }
+
+  Future<void> _deleteDesign(DressDesign design) async {
+    widget.audio.play(Sfx.tap);
+    final yes = await confirmDelete(
+      context,
+      widget.audio,
+      picture: SizedBox(
+        width: 110,
+        height: 130,
+        child: DesignThumbnail(design: design),
+      ),
+    );
+    if (!yes || !mounted) return;
+    final rest = await _designsStorage.remove(design.id);
+    if (!mounted) return;
+    widget.audio.play(Sfx.snip);
+    setState(() {
+      _designs = rest;
+      _dolls = _dolls.removeDesign(design.id);
+    });
+    _saveDolls();
   }
 
   /// Nothing is written before the saved dolls were read.
@@ -788,7 +885,10 @@ class _DressUpScreenState extends State<DressUpScreen>
     // Only things from this category (not pajamas from the Dresses button).
     bool wearsHere(Slot slot) {
       final worn = _outfit[slot];
-      return worn != null && category.shows(worn.item);
+      // Her own designs are painted by her, not recolored here.
+      return worn != null &&
+          !worn.item.shape.isDesign &&
+          category.shows(worn.item);
     }
 
     final active = _activeSlot;
@@ -1063,6 +1163,12 @@ class _DressUpScreenState extends State<DressUpScreen>
                         onTap: _openShowCard,
                       ),
                     ],
+                  ),
+                  SizedBox(height: gap),
+                  DesignButton(
+                    key: const Key('design_button'),
+                    size: buttonSize,
+                    onTap: _openDesign,
                   ),
                   SizedBox(height: gap + 4),
                   ActivitiesButton(
@@ -1406,16 +1512,31 @@ class _DressUpScreenState extends State<DressUpScreen>
     );
   }
 
+  /// The Dresses category starts with "My Designs": a card to design a new
+  /// dress (while there is room), then her saved designs.
+  bool _hasDesignRow(GameCategory category) =>
+      category.slots.contains(Slot.dress) && category.group.isEmpty;
+
   Widget _itemRow(GameCategory category) {
     final items = itemsForCategory(category);
     final accent = darkenForBorder(category.buttonColor);
+    final designRow = _hasDesignRow(category);
+    final lead = designRow
+        ? (_designs.length < maxDesigns ? 1 : 0) + _designs.length
+        : 0;
     return ListView.separated(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-      itemCount: items.length,
+      itemCount: lead + (lead > 0 ? 1 : 0) + items.length,
       separatorBuilder: (_, _) => const SizedBox(width: 10),
       itemBuilder: (_, i) {
-        final item = items[i];
+        if (i < lead) {
+          final addCard = _designs.length < maxDesigns;
+          if (addCard && i == 0) return _newDesignCard();
+          return _designCard(_designs[i - (addCard ? 1 : 0)], category);
+        }
+        if (i == lead && lead > 0) return _designDivider();
+        final item = items[i - lead - (lead > 0 ? 1 : 0)];
         final worn = _outfit[item.slot];
         final selected = worn?.item.id == item.id;
         final locked = !_rewards.isUnlocked(item);
@@ -1518,6 +1639,187 @@ class _DressUpScreenState extends State<DressUpScreen>
       },
     );
   }
+
+  /// The first card of "My Designs": a dress with a pencil.
+  Widget _newDesignCard() {
+    return Pressable(
+      key: const Key('new_design_card'),
+      onTap: _openDesign,
+      builder: (pressed) => Container(
+        width: 84,
+        height: 84,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.white, Color(0xFFFFE0F0)],
+          ),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0xFFFF6FA5), width: 3),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x2A7A4A8A),
+              blurRadius: 7,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const Icon(
+              Icons.checkroom_rounded,
+              color: Color(0xFFFF6FA5),
+              size: 44,
+            ),
+            Positioned(
+              right: 8,
+              bottom: 8,
+              child: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: const BoxDecoration(
+                  color: Color(0xFF3FBF55),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.add_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// A saved design: tap to wear it; the pencil edits it, the cross deletes.
+  Widget _designCard(DressDesign design, GameCategory category) {
+    final selected = _outfit.isWearingDesign(design);
+    final accent = darkenForBorder(category.buttonColor);
+    Widget badge(Key key, IconData icon, Color color, VoidCallback onTap) {
+      return Pressable(
+        key: key,
+        onTap: onTap,
+        builder: (_) => Container(
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2),
+          ),
+          child: Icon(icon, color: Colors.white, size: 16),
+        ),
+      );
+    }
+
+    return SizedBox(
+      width: 84,
+      height: 84,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: Pressable(
+              key: Key('design_${design.id}'),
+              onTap: () => _tapDesign(design),
+              builder: (pressed) => AnimatedScale(
+                scale: selected ? 1.06 : 1,
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutBack,
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white,
+                        lighten(const Color(0xFFFF6FA5), selected ? 0.55 : 0.8),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: selected ? accent : Colors.white,
+                      width: selected ? 3.5 : 2.5,
+                    ),
+                    boxShadow: [
+                      if (selected)
+                        BoxShadow(
+                          color: category.buttonColor.withValues(alpha: 0.95),
+                          blurRadius: 16,
+                          spreadRadius: 2,
+                        ),
+                      const BoxShadow(
+                        color: Color(0x2A7A4A8A),
+                        blurRadius: 7,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: DesignThumbnail(design: design),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: -4,
+            top: -4,
+            child: badge(
+              Key('design_delete_${design.id}'),
+              Icons.close_rounded,
+              const Color(0xFFFF6B8B),
+              () => _deleteDesign(design),
+            ),
+          ),
+          Positioned(
+            right: -4,
+            bottom: -4,
+            child: badge(
+              Key('design_edit_${design.id}'),
+              Icons.edit_rounded,
+              const Color(0xFFFFA63D),
+              () => _openDesign(edit: design),
+            ),
+          ),
+          if (selected)
+            Positioned(
+              right: 2,
+              top: 2,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.check_circle_rounded,
+                  color: accent,
+                  size: 22,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _designDivider() => Center(
+    child: Container(
+      width: 4,
+      height: 56,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFF6FA5).withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(2),
+      ),
+    ),
+  );
 
   Widget _categoryBar() {
     return SizedBox(

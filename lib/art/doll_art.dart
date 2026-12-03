@@ -10,6 +10,7 @@ import 'art_library.dart';
 import 'beauty_art.dart';
 import 'body_art.dart';
 import 'depth.dart';
+import 'design_art.dart';
 import 'doll_parts.dart';
 import 'doll_pose.dart';
 import 'nails_art.dart';
@@ -18,6 +19,7 @@ import 'salon_art.dart';
 export 'art_library.dart' show ArtLayer, ArtLibrary, recordPicture;
 export 'body_art.dart' show skinTint;
 export 'depth.dart';
+export 'design_art.dart';
 export 'doll_parts.dart';
 export 'doll_pose.dart';
 
@@ -250,6 +252,15 @@ Future<DollRecipe> dollRecipe(
   List<ArtLayer> part(Slot slot, [String suffix = '']) {
     final worn = outfit[slot];
     if (worn == null) return const [];
+    if (worn.item.shape.isDesign) {
+      // Her own dress: drawn by code from her design.
+      final design = outfit.design;
+      if (design == null) return const [];
+      if (suffix.isNotEmpty && !assets.contains(designAsset(suffix))) {
+        return const [];
+      }
+      return [designLayer(design, suffix)];
+    }
     final path = itemAsset(worn.item.shape, suffix);
     if (suffix.isNotEmpty && !assets.contains(path)) return const [];
     return [
@@ -474,6 +485,7 @@ String outfitKey(Outfit o) => [
   if (o.hasSalonHair) 'salon:${o.salon.key}',
   if (!o.nails.isEmpty) 'nails:${o.nails.key}',
   if (o.body != DollBody.classic) 'body:${o.body.key}',
+  if (o.design != null) 'design:${o.design!.key}',
 ].join(',');
 
 /// Pixel density used for art: sharp, but capped so low-end phones stay fast.

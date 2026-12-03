@@ -4,14 +4,17 @@ import 'package:flutter/painting.dart';
 
 import '../data/game_config.dart';
 import 'beauty.dart';
+import 'design.dart';
 import 'doll_body.dart';
 import 'room.dart';
 
 export 'beauty.dart';
+export 'design.dart';
 export 'doll_body.dart';
 
 final Map<String, GameItem> _itemsById = {
   for (final item in gameItems) item.id: item,
+  for (final item in designItems) item.id: item,
 };
 
 /// Finds an item from the game config by its id.
@@ -55,7 +58,9 @@ class Outfit {
     this.dollId = firstDollId,
     this.runway = false,
     this.room,
-  }) : worn = Map.unmodifiable(worn);
+    DressDesign? design,
+  }) : worn = Map.unmodifiable(worn),
+       design = (worn[Slot.dress]?.item.shape.isDesign ?? false) ? design : null;
 
   /// What the doll wears when the game starts.
   factory Outfit.starter() {
@@ -162,6 +167,11 @@ class Outfit {
   /// Not part of the look itself, like [dollId].
   final Room? room;
 
+  /// Her own dress design, when she wears one (see [designItems]). It is
+  /// saved with the look, so a photo keeps the dress even if she edits or
+  /// deletes the design later.
+  final DressDesign? design;
+
   /// True when her hair comes from the Hair Salon.
   bool get hasSalonHair =>
       !salon.isNatural && worn[Slot.hair]?.item.id == salonHairId;
@@ -177,6 +187,7 @@ class Outfit {
     int? dollId,
     bool? runway,
     Room? room,
+    DressDesign? design,
   }) => Outfit(
     worn ?? this.worn,
     makeup: makeup ?? this.makeup,
@@ -187,11 +198,23 @@ class Outfit {
     dollId: dollId ?? this.dollId,
     runway: runway ?? this.runway,
     room: room ?? this.room,
+    design: design ?? this.design,
   );
 
   WornItem? operator [](Slot slot) => worn[slot];
 
-  bool isWearing(GameItem item) => worn[item.slot]?.item.id == item.id;
+  bool isWearing(GameItem item) =>
+      worn[item.slot]?.item.id == item.id &&
+      (!item.shape.isDesign || design != null);
+
+  /// True when she wears exactly this saved design.
+  bool isWearingDesign(DressDesign d) => design?.id == d.id;
+
+  /// Puts her own dress [d] on.
+  Outfit wearDesign(DressDesign d) {
+    final item = designItems.firstWhere((i) => i.shape == d.itemShape);
+    return wear(item).copyWith(design: d);
+  }
 
   /// Puts [item] on, or takes it off if it is already on (unless its slot
   /// is required, like hair).
@@ -242,6 +265,7 @@ class Outfit {
     if (dollId != firstDollId) 'doll': dollId,
     if (runway) 'runway': true,
     if (room != null) 'room': room!.toJson(),
+    if (design != null) 'design': design!.toJson(),
   };
 
   /// Reads a saved outfit. Unknown slots or items (for example an item that
@@ -262,6 +286,11 @@ class Outfit {
       final fallback = starter.worn[slot];
       if (!worn.containsKey(slot) && fallback != null) worn[slot] = fallback;
     }
+    final design = DressDesign.fromJson(json['design']);
+    // A designed dress without its design (a broken save) is left off.
+    if (design == null && (worn[Slot.dress]?.item.shape.isDesign ?? false)) {
+      worn.remove(Slot.dress);
+    }
     final salon = worn[Slot.hair]?.item.id == salonHairId
         ? SalonHair.fromJson(json['salon'])
         : SalonHair.natural;
@@ -275,6 +304,7 @@ class Outfit {
       dollId: json['doll'] is int ? json['doll'] as int : firstDollId,
       runway: json['runway'] == true,
       room: Room.fromJson(json['room']),
+      design: design,
     );
   }
 
@@ -283,7 +313,7 @@ class Outfit {
     if (other is! Outfit || other.worn.length != worn.length) return false;
     if (other.makeup != makeup || other.salon != salon) return false;
     if (other.nails != nails || other.pose != pose) return false;
-    if (other.body != body) return false;
+    if (other.body != body || other.design != design) return false;
     for (final entry in worn.entries) {
       if (other.worn[entry.key] != entry.value) return false;
     }
@@ -300,5 +330,6 @@ class Outfit {
     nails,
     pose,
     body,
+    design,
   );
 }

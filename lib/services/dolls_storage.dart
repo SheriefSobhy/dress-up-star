@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/game_item.dart';
 import '../models/outfit.dart';
 
 /// Every doll in the game and which one is on stage. A doll is simply what
@@ -42,6 +43,23 @@ class Dolls {
   /// The doll on stage puts on [look]; her skin and face stay hers.
   Dolls dress(Outfit look) =>
       _replace(look.copyWith(body: active.body, dollId: active.dollId));
+
+  /// Every doll wearing [design] gets its new version (after an edit).
+  Dolls updateDesign(DressDesign design) => Dolls(
+    [
+      for (final d in list)
+        d.isWearingDesign(design) ? d.wearDesign(design) : d,
+    ],
+    activeId,
+    nextId,
+  );
+
+  /// A deleted design comes off every doll wearing it.
+  Dolls removeDesign(String id) => Dolls(
+    [for (final d in list) d.design?.id == id ? d.remove(Slot.dress) : d],
+    activeId,
+    nextId,
+  );
 
   /// The doll on stage gets a new skin and face.
   Dolls reshape(DollBody body) => _replace(active.copyWith(body: body));

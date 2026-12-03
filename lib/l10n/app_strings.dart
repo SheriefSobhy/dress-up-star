@@ -51,6 +51,11 @@ class AppStrings {
   String get pose => _get('pose');
   String get editDoll => _get('editDoll');
   String get newDoll => _get('newDoll');
+  String get design => _get('design');
+  String get myDesigns => _get('myDesigns');
+  String get edit => _get('edit');
+  String get paint => _get('paint');
+  String get decorate => _get('decorate');
   String get doll => _get('doll');
   String get randomDoll => _get('randomDoll');
   String get activities => _get('activities');
@@ -119,6 +124,11 @@ class AppStrings {
     'saveLook': 'Save look',
     'editDoll': 'Change my doll',
     'newDoll': 'New doll',
+    'design': 'Design a dress',
+    'myDesigns': 'My designs',
+    'edit': 'Edit',
+    'paint': 'Paint',
+    'decorate': 'Decorate',
     'doll': 'Doll',
     'randomDoll': 'Random',
     'soundOn': 'Sound on',
@@ -184,6 +194,11 @@ class AppStrings {
     'saveLook': 'احفظ الإطلالة',
     'editDoll': 'غيّري دميتي',
     'newDoll': 'دمية جديدة',
+    'design': 'صمّمي فستاناً',
+    'myDesigns': 'تصاميمي',
+    'edit': 'تعديل',
+    'paint': 'تلوين',
+    'decorate': 'تزيين',
     'doll': 'دمية',
     'randomDoll': 'عشوائي',
     'soundOn': 'الصوت يعمل',

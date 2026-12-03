@@ -122,6 +122,15 @@ Future<DollParts> dollParts(Outfit outfit) async {
   (ArtLayer, Rect?)? item(Slot slot, [String suffix = '']) {
     final worn = outfit[slot];
     if (worn == null) return null;
+    if (worn.item.shape.isDesign) {
+      // Her own dress: drawn by code from her design.
+      final design = outfit.design;
+      if (design == null) return null;
+      if (suffix.isNotEmpty && !assets.contains(designAsset(suffix))) {
+        return null;
+      }
+      return (designLayer(design, suffix), null);
+    }
     final path = itemAsset(worn.item.shape, suffix);
     if (suffix.isNotEmpty && !assets.contains(path)) return null;
     final shiny = suffix.isEmpty && shinyShapes.contains(worn.item.shape);

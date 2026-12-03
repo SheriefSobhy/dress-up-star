@@ -57,6 +57,14 @@ enum ItemShape {
   dressMermaid,
   dressFairy,
   dressParty,
+  // "Design your own dress": her own dresses, drawn by code
+  // (lib/art/design_art.dart), not from an SVG per shape.
+  dressDesignPrincess,
+  dressDesignAline,
+  dressDesignRuffle,
+  dressDesignMermaid,
+  dressDesignParty,
+  dressDesignGown,
   // Tops
   topTshirt,
   topTank,
@@ -250,6 +258,9 @@ extension ItemShapeSlot on ItemShape {
     if (group.isNotEmpty) return Slot.dress;
     return Slot.background;
   }
+
+  /// One of her own designed dresses.
+  bool get isDesign => name.startsWith('dressDesign');
 
   /// A swimsuit, swim dress, rash guard set or burkini.
   bool get isSwimwear => name.startsWith('swim');

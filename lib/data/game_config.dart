@@ -1199,6 +1199,49 @@ const List<GameItem> gameItems = [
   ),
 ];
 
+/// The dresses she designs herself, one per starting shape. They are not in
+/// [gameItems] (so the Dresses grid, "Surprise me" and the Star Shop never
+/// show them); the wardrobe shows her saved designs instead. They fit the
+/// "party" challenge theme.
+const List<GameItem> designItems = [
+  GameItem(
+    id: 'design_princess',
+    themes: {ChallengeTheme.party},
+    shape: ItemShape.dressDesignPrincess,
+    color: Color(0xFFFFFFFF),
+  ),
+  GameItem(
+    id: 'design_aline',
+    themes: {ChallengeTheme.party},
+    shape: ItemShape.dressDesignAline,
+    color: Color(0xFFFFFFFF),
+  ),
+  GameItem(
+    id: 'design_ruffle',
+    themes: {ChallengeTheme.party},
+    shape: ItemShape.dressDesignRuffle,
+    color: Color(0xFFFFFFFF),
+  ),
+  GameItem(
+    id: 'design_mermaid',
+    themes: {ChallengeTheme.party},
+    shape: ItemShape.dressDesignMermaid,
+    color: Color(0xFFFFFFFF),
+  ),
+  GameItem(
+    id: 'design_party',
+    themes: {ChallengeTheme.party},
+    shape: ItemShape.dressDesignParty,
+    color: Color(0xFFFFFFFF),
+  ),
+  GameItem(
+    id: 'design_gown',
+    themes: {ChallengeTheme.party},
+    shape: ItemShape.dressDesignGown,
+    color: Color(0xFFFFFFFF),
+  ),
+];
+
 // ---------------------------------------------------------------------------
 // Category bar (bottom of the screen), in order from left to right
 // ---------------------------------------------------------------------------
