@@ -1,4 +1,4 @@
-package com.sheriefsobhy.dressupstar
+package com.twinkledoll.app
 
 import io.flutter.embedding.android.FlutterActivity
 

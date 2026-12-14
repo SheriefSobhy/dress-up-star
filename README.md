@@ -3,8 +3,6 @@
 A cute dress-up game for little kids, made with Flutter. No ads, no timers,
 no reading needed and no way to lose.
 
-**Play in the browser:** https://sheriefsobhy.github.io/dress-up-star/
-
 ## How to play
 
 - Tap the big pink Play button on the start screen.
@@ -167,9 +165,8 @@ accessories) and `dart run tool/generate_room_art.dart` (room things).
   again, the privacy policy and reset progress (stars, Star Shop items and
   saved looks; asks first).
 - The game collects no data: no ads, no analytics, no accounts, no
-  internet, no links out. Privacy policy (English and Arabic):
-  https://sheriefsobhy.github.io/dress-up-star/privacy.html
-  (`web/privacy.html`, published with the web game).
+  internet, no links out. Privacy policy (English and Arabic) is in
+  `web/privacy.html`. Contact: support@dhsinteractive.com.
 
 ## Languages
 
@@ -214,7 +211,7 @@ flutter build apk --release --split-per-abi  # one small APK per phone type, in 
 flutter build appbundle --release  # build/app/outputs/bundle/release/app-release.aab (Google Play)
 ```
 
-The app id is `com.sheriefsobhy.dressupstar`. Release builds are signed with
+The app id is `com.twinkledoll.app`. Release builds are signed with
 the key named in `android/key.properties`. That file and the key are kept out
 of git. Without it, the release is signed with the debug key, which cannot
 update the real app.
