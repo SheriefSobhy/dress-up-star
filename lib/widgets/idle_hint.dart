@@ -5,13 +5,20 @@ import 'package:flutter/material.dart';
 
 /// Tells the screen when the player has been idle for a while.
 ///
-/// [active] turns true after [delay] with no touch. A touch ([poke])
-/// turns it off and the wait starts again. The timer is the plain
+/// [active] turns true after [delay] with no touch, stays true for
+/// [wiggleTime], then the wait starts again and it repeats while idle.
+/// A touch ([poke]) turns it off and the wait starts again. The timer is the plain
 /// [Timer], so tests can use fake_async.
 class IdleHint {
-  IdleHint({this.delay = const Duration(seconds: 20)});
+  IdleHint({
+    this.delay = const Duration(seconds: 20),
+    this.wiggleTime = const Duration(milliseconds: 2400),
+  });
 
   final Duration delay;
+
+  /// How long [active] stays true each cycle (the wiggle length).
+  final Duration wiggleTime;
   final ValueNotifier<bool> active = ValueNotifier(false);
   Timer? _timer;
   bool _disposed = false;
@@ -21,8 +28,17 @@ class IdleHint {
     if (_disposed) return;
     _timer?.cancel();
     if (active.value) active.value = false;
-    _timer = Timer(delay, () {
-      if (!_disposed) active.value = true;
+    _timer = Timer(delay, _start);
+  }
+
+  // Repeats while idle: wait, wiggle, wait, wiggle... until a touch.
+  void _start() {
+    if (_disposed) return;
+    active.value = true;
+    _timer = Timer(wiggleTime, () {
+      if (_disposed) return;
+      active.value = false;
+      _timer = Timer(delay, _start);
     });
   }
 

@@ -40,6 +40,33 @@ void main() {
       });
     });
 
+    test('repeats every 20 s while idle and stops on touch', () {
+      fakeAsync((async) {
+        final idle = IdleHint()..poke();
+        final seen = <bool>[];
+        idle.active.addListener(() => seen.add(idle.active.value));
+        async.elapse(const Duration(seconds: 20));
+        expect(idle.active.value, isTrue);
+        async.elapse(const Duration(milliseconds: 2400));
+        expect(idle.active.value, isFalse);
+        async.elapse(const Duration(seconds: 19));
+        expect(idle.active.value, isFalse);
+        async.elapse(const Duration(seconds: 1));
+        expect(idle.active.value, isTrue); // second wiggle
+        async.elapse(const Duration(milliseconds: 2400));
+        async.elapse(const Duration(seconds: 20));
+        expect(idle.active.value, isTrue); // third wiggle
+        expect(seen, [true, false, true, false, true]);
+
+        idle.poke(); // touch stops it and restarts the wait
+        expect(idle.active.value, isFalse);
+        async.elapse(const Duration(seconds: 19));
+        expect(idle.active.value, isFalse);
+        idle.dispose();
+        expect(async.pendingTimers, isEmpty);
+      });
+    });
+
     test('a touch before 20 seconds restarts the wait', () {
       fakeAsync((async) {
         final idle = IdleHint()..poke();
@@ -87,6 +114,14 @@ void main() {
       return tester.widget<Transform>(turn.first).transform.storage[1] != 0;
     }
 
+    /// Steps time forward until the wiggle starts (max 25 s).
+    Future<void> waitActive(WidgetTester tester) async {
+      final on = find.byWidgetPredicate((w) => w is IdleWiggle && w.active);
+      for (var i = 0; i < 250 && on.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
     for (final lite in [false, true]) {
       testWidgets('wiggles at 20 s, stops on touch (lite: $lite)', (
         tester,
@@ -96,7 +131,7 @@ void main() {
           find.byWidgetPredicate((w) => w is IdleWiggle && w.active),
           findsNothing,
         );
-        await tester.pump(const Duration(seconds: 21));
+        await waitActive(tester);
         expect(
           find.byWidgetPredicate((w) => w is IdleWiggle && w.active),
           findsOneWidget,
@@ -110,7 +145,7 @@ void main() {
           find.byWidgetPredicate((w) => w is IdleWiggle && w.active),
           findsNothing,
         );
-        await tester.pump(const Duration(seconds: 21));
+        await waitActive(tester);
         expect(
           find.byWidgetPredicate((w) => w is IdleWiggle && w.active),
           findsOneWidget,
