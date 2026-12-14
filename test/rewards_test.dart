@@ -87,11 +87,11 @@ void main() {
   });
 
   group('the shop items', () {
-    test('at least 15 special items, priced 3 to 15 stars', () {
+    test('at least 15 special items, priced 2 to 15 stars', () {
       final shop = starShopItems();
       expect(shop.length, greaterThanOrEqualTo(15));
       for (final item in shop) {
-        expect(item.price, inInclusiveRange(3, 15), reason: item.id);
+        expect(item.price, inInclusiveRange(2, 15), reason: item.id);
         expect(item.themes, isNotEmpty, reason: item.id);
       }
       // Cheapest first.
@@ -151,7 +151,7 @@ void main() {
       });
       final rewards = Rewards();
       await rewards.load();
-      final boots = _item('shop_boots_gold'); // 3 stars
+      final boots = _item('shop_boots_gold'); // 2 stars
       final gown = _item('shop_gown_princess'); // 10 stars
       expect(rewards.isUnlocked(_item('dress_tutu')), isTrue); // free
       expect(rewards.isUnlocked(boots), isFalse);
@@ -164,17 +164,17 @@ void main() {
 
       expect(await rewards.unlock(boots), isTrue);
       expect(rewards.isUnlocked(boots), isTrue);
-      expect(rewards.stars, 6);
+      expect(rewards.stars, 7);
       // Unlocking again costs nothing.
       expect(await rewards.unlock(boots), isTrue);
-      expect(rewards.stars, 6);
+      expect(rewards.stars, 7);
 
       // A fresh start (like reopening the game) remembers everything.
       final again = Rewards();
       await again.load();
       expect(again.isUnlocked(boots), isTrue);
       expect(again.isUnlocked(gown), isFalse);
-      expect(again.stars, 6);
+      expect(again.stars, 7);
       expect(again.earned, 9);
     });
 

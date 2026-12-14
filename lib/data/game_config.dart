@@ -929,7 +929,7 @@ const List<GameItem> gameItems = [
     themes: {ChallengeTheme.ball, ChallengeTheme.party},
     shape: ItemShape.shoesSparkly,
     color: Color(0xFFFFD84D),
-    price: 3,
+    price: 2,
   ),
   GameItem(
     id: 'shop_necklace_diamond',
