@@ -233,12 +233,13 @@ void main() {
       await tapTile(tester, 'parents_privacy');
       expect(find.byKey(const Key('privacy_screen')), findsOneWidget);
       expect(find.textContaining('does not collect'), findsOneWidget);
-      // The web address is at the bottom of the policy.
-      await tester.scrollUntilVisible(find.textContaining('github.io'), 200);
-      expect(
-        find.text('https://sheriefsobhy.github.io/dress-up-star/privacy.html'),
-        findsOneWidget,
+      // Only the company email is shown, at the bottom of the policy.
+      await tester.scrollUntilVisible(
+        find.text('support@dhsinteractive.com'),
+        200,
       );
+      expect(find.textContaining('github'), findsNothing);
+      expect(find.textContaining('backup may copy'), findsOneWidget);
     });
 
     testWidgets('back goes to the title screen', (tester) async {

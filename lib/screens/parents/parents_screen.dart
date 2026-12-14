@@ -194,8 +194,8 @@ class ParentsScreen extends StatelessWidget {
   );
 }
 
-/// The privacy policy, in the app's language. The same text is on the web
-/// at [AppStrings.privacyPolicyUrl] (shown, not linked: no outside links).
+/// The privacy policy, in the app's language. The contact email is shown
+/// as plain text (no outside links).
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
 
@@ -232,7 +232,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           ],
           // Plain text: a selectable one would offer "search the web".
           const Text(
-            AppStrings.privacyPolicyUrl,
+            AppStrings.supportEmail,
             textDirection: TextDirection.ltr,
             style: TextStyle(fontSize: 13, color: Color(0xFF8B6F9C)),
           ),

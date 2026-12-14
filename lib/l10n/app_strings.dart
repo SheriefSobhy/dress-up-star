@@ -104,9 +104,8 @@ class AppStrings {
   List<(String, String)> get privacyPolicyText =>
       isArabic ? _privacyAr : _privacyEn;
 
-  /// Where the same policy is published on the web.
-  static const privacyPolicyUrl =
-      'https://sheriefsobhy.github.io/dress-up-star/privacy.html';
+  /// The only contact address shown in the app.
+  static const supportEmail = 'support@dhsinteractive.com';
 
   static const _en = {
     'play': 'Play',
@@ -261,9 +260,10 @@ class AppStrings {
       'What stays on the device',
       'The game remembers its own progress on the phone or tablet only: '
           'stars, unlocked Star Shop items, saved looks and settings such as '
-          'music, sounds and language. This never leaves the device. '
-          'Deleting the app, or "Reset progress" in the parents\' screen, '
-          'removes it.',
+          'music, sounds and language. We never receive it. Note: Android '
+          'backup may copy this saved game to your Google account or to a '
+          'new phone. Deleting the app, or "Reset progress" in the '
+          'parents\' screen, removes it from the device.',
     ),
     (
       'Permissions',
@@ -279,8 +279,8 @@ class AppStrings {
     (
       'Changes and contact',
       'If this policy ever changes, the new version will be published at '
-          'the same web address. Questions: please open an issue at '
-          'github.com/SheriefSobhy/dress-up-star.',
+          'the same web address. Questions: please write to '
+          'support@dhsinteractive.com.',
     ),
   ];
 
@@ -296,8 +296,10 @@ class AppStrings {
       'ما يبقى على الجهاز',
       'تحفظ اللعبة تقدمها على الهاتف أو الجهاز اللوحي فقط: النجوم، وعناصر '
           'متجر النجوم المفتوحة، والإطلالات المحفوظة، والإعدادات مثل '
-          'الموسيقى والأصوات واللغة. لا يغادر أي من ذلك الجهاز أبدًا. حذف '
-          'اللعبة، أو "إعادة ضبط التقدم" في إعدادات الوالدين، يزيله.',
+          'الموسيقى والأصوات واللغة. لا نستلم أي شيء من ذلك. تنبيه: قد ينسخ '
+          'النسخ الاحتياطي في أندرويد هذه اللعبة المحفوظة إلى حسابك في '
+          'Google أو إلى هاتف جديد. حذف اللعبة، أو "إعادة ضبط التقدم" في '
+          'إعدادات الوالدين، يزيلها من الجهاز.',
     ),
     (
       'الأذونات',
@@ -312,9 +314,9 @@ class AppStrings {
     (
       'التغييرات والتواصل',
       'إذا تغيرت هذه السياسة، فسيُنشر الإصدار الجديد على العنوان نفسه. '
-          'للأسئلة: يرجى فتح مشكلة (issue) على '
+          'للأسئلة: يرجى مراسلتنا على '
           // Kept in one left-to-right piece inside the Arabic sentence.
-          '\u2066github.com/SheriefSobhy/dress-up-star\u2069.',
+          '\u2066support@dhsinteractive.com\u2069.',
     ),
   ];
 
