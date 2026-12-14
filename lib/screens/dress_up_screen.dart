@@ -31,6 +31,7 @@ import '../widgets/fashion_show_widgets.dart';
 import '../widgets/parallax.dart';
 import '../widgets/reward_widgets.dart';
 import '../widgets/scene_background.dart';
+import '../widgets/idle_hint.dart';
 import '../widgets/tutorial_overlay.dart';
 import 'activities/activity_picker.dart';
 import 'creator_screen.dart';
@@ -214,9 +215,13 @@ class _DressUpScreenState extends State<DressUpScreen>
 
   GameCategory get _category => gameCategories[_categoryIndex];
 
+  /// After 20 seconds with no touch, the next item to tap wiggles.
+  final IdleHint _idle = IdleHint();
+
   @override
   void initState() {
     super.initState();
+    _idle.poke();
     widget.storage.load().then((looks) {
       if (mounted) setState(() => _savedCount = looks.length);
     });
@@ -420,6 +425,7 @@ class _DressUpScreenState extends State<DressUpScreen>
 
   @override
   void dispose() {
+    _idle.dispose();
     _rewards.dispose();
     _unlockShow.dispose();
     _needShow.dispose();
@@ -920,29 +926,33 @@ class _DressUpScreenState extends State<DressUpScreen>
     final step = _tutorialStep;
     return Scaffold(
       backgroundColor: const Color(0xFFFFF0F7),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Column(
-            children: [
-              Expanded(child: _stage()),
-              _wardrobe(),
-            ],
-          ),
-          if (step != null)
-            TutorialOverlay(
-              step: step,
-              targetOf: _tutorialTarget,
-              onSkip: _skipTutorial,
-              skipTop:
-                  MediaQuery.paddingOf(context).top +
-                  8 +
-                  (MediaQuery.sizeOf(context).width < 380 ? 56 : 64) +
-                  // Below the strip of dolls.
-                  (MediaQuery.sizeOf(context).width < 380 ? 40 : 46) +
-                  20,
+      body: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => _idle.poke(),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Column(
+              children: [
+                Expanded(child: _stage()),
+                _wardrobe(),
+              ],
             ),
-        ],
+            if (step != null)
+              TutorialOverlay(
+                step: step,
+                targetOf: _tutorialTarget,
+                onSkip: _skipTutorial,
+                skipTop:
+                    MediaQuery.paddingOf(context).top +
+                    8 +
+                    (MediaQuery.sizeOf(context).width < 380 ? 56 : 64) +
+                    // Below the strip of dolls.
+                    (MediaQuery.sizeOf(context).width < 380 ? 40 : 46) +
+                    20,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -1564,6 +1574,12 @@ class _DressUpScreenState extends State<DressUpScreen>
     if (hijabs.isNotEmpty) {
       items = [...hijabs, ...items.where((i) => i.slot != Slot.hijab)];
     }
+    // The next thing to tap: the first item she is not wearing yet (or
+    // the first one that is open to her).
+    final open = items.where(_rewards.isUnlocked);
+    final hintId = (open.where(
+      (i) => _outfit[i.slot]?.item.id != i.id,
+    )).followedBy(open).followedBy(items).firstOrNull?.id;
     final accent = darkenForBorder(category.buttonColor);
     final designRow = _hasDesignRow(category);
     final lead = designRow
@@ -1596,94 +1612,105 @@ class _DressUpScreenState extends State<DressUpScreen>
         final affordable = locked && _rewards.canAfford(item);
         return Shake(
           trigger: _shakes[item.id] ?? 0,
-          child: Pressable(
-            key: Key('item_${item.id}'),
-            onTap: () => _tapItem(item),
-            builder: (pressed) => AnimatedScale(
-              scale: selected ? 1.06 : 1,
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutBack,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 84,
-                height: 84,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.white,
-                      lighten(category.buttonColor, selected ? 0.35 : 0.6),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: _idle.active,
+            builder: (context, idle, child) => IdleWiggle(
+              key: Key('wiggle_${item.id}'),
+              active: idle && item.id == hintId,
+              child: child!,
+            ),
+            child: Pressable(
+              key: Key('item_${item.id}'),
+              onTap: () => _tapItem(item),
+              builder: (pressed) => AnimatedScale(
+                scale: selected ? 1.06 : 1,
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutBack,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 84,
+                  height: 84,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white,
+                        lighten(category.buttonColor, selected ? 0.35 : 0.6),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: selected ? accent : Colors.white,
+                      width: selected ? 3.5 : 2.5,
+                    ),
+                    boxShadow: [
+                      if (selected)
+                        BoxShadow(
+                          color: category.buttonColor.withValues(alpha: 0.95),
+                          blurRadius: 16,
+                          spreadRadius: 2,
+                        ),
+                      BoxShadow(
+                        color: const Color(0x2A7A4A8A),
+                        blurRadius: pressed ? 3 : 7,
+                        offset: Offset(0, pressed ? 1 : 3),
+                      ),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: selected ? accent : Colors.white,
-                    width: selected ? 3.5 : 2.5,
-                  ),
-                  boxShadow: [
-                    if (selected)
-                      BoxShadow(
-                        color: category.buttonColor.withValues(alpha: 0.95),
-                        blurRadius: 16,
-                        spreadRadius: 2,
-                      ),
-                    BoxShadow(
-                      color: const Color(0x2A7A4A8A),
-                      blurRadius: pressed ? 3 : 7,
-                      offset: Offset(0, pressed ? 1 : 3),
-                    ),
-                  ],
-                ),
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(20),
-                        child: Padding(
-                          padding: EdgeInsets.all(
-                            item.slot == Slot.background ? 0 : 3,
-                          ),
-                          child: Opacity(
-                            opacity: locked && !affordable ? 0.6 : 1,
-                            child: ItemThumbnail(
-                              item: item,
-                              color: selected ? worn!.color : item.color,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Padding(
+                            padding: EdgeInsets.all(
+                              item.slot == Slot.background ? 0 : 3,
+                            ),
+                            child: Opacity(
+                              opacity: locked && !affordable ? 0.6 : 1,
+                              child: ItemThumbnail(
+                                item: item,
+                                color: selected ? worn!.color : item.color,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    if (locked) ...[
-                      Positioned(
-                        right: 2,
-                        top: 2,
-                        child: LockBadge(key: Key('lock_${item.id}'), size: 24),
-                      ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 2,
-                        child: Center(child: PricePill(price: item.price)),
-                      ),
-                    ],
-                    if (selected)
-                      Positioned(
-                        right: 2,
-                        top: 2,
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.check_circle_rounded,
-                            color: accent,
-                            size: 22,
+                      if (locked) ...[
+                        Positioned(
+                          right: 2,
+                          top: 2,
+                          child: LockBadge(
+                            key: Key('lock_${item.id}'),
+                            size: 24,
                           ),
                         ),
-                      ),
-                  ],
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 2,
+                          child: Center(child: PricePill(price: item.price)),
+                        ),
+                      ],
+                      if (selected)
+                        Positioned(
+                          right: 2,
+                          top: 2,
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.check_circle_rounded,
+                              color: accent,
+                              size: 22,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
