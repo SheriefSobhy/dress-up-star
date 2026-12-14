@@ -480,7 +480,12 @@ class ImageCache2 {
     }
     final created = build();
     _map[key] = created;
-    created.then((_) {}, onError: (Object _) => _map.remove(key));
+    created.then(
+      (_) {},
+      onError: (Object _) {
+        _map.remove(key);
+      },
+    );
     while (_map.length > capacity) {
       _map.remove(_map.keys.first);
     }
