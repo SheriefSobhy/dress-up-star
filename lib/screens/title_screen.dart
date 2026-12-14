@@ -182,7 +182,7 @@ class _TitleScreenState extends State<TitleScreen>
   }
 }
 
-/// "Dress Up Star" in big bubbly letters with a white outline.
+/// "Twinkle Doll Dress Up" in big bubbly letters with a white outline.
 class _Logo extends StatelessWidget {
   const _Logo();
 
@@ -231,34 +231,44 @@ class _Logo extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final big = math.min(64.0, width * 0.15);
+    const star = Icon(
+      Icons.star_rounded,
+      color: Color(0xFFFFD84D),
+      size: 40,
+      shadows: [Shadow(color: Color(0xFFFFFFFF), blurRadius: 6)],
+    );
     return Semantics(
-      label: 'Dress Up Star',
+      label: 'Twinkle Doll Dress Up',
       child: Column(
         children: [
-          _outlined('Dress Up', big, const [
-            Color(0xFFFF8FC7),
-            Color(0xFFE0457E),
-          ]),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.star_rounded,
-                color: Color(0xFFFFD84D),
-                size: 40,
-                shadows: [Shadow(color: Color(0xFFFFFFFF), blurRadius: 6)],
-              ),
-              _outlined('Star', big * 1.15, const [
-                Color(0xFFC9A8FF),
-                Color(0xFF7C4DDB),
+          // Room on both sides so the long line never runs under the
+          // parents' gear; it shrinks to fit on narrow phones.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 60),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: _outlined('Twinkle Doll', big, const [
+                Color(0xFFFF8FC7),
+                Color(0xFFE0457E),
               ]),
-              const Icon(
-                Icons.star_rounded,
-                color: Color(0xFFFFD84D),
-                size: 40,
-                shadows: [Shadow(color: Color(0xFFFFFFFF), blurRadius: 6)],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  star,
+                  _outlined('Dress Up', big * 0.72, const [
+                    Color(0xFFC9A8FF),
+                    Color(0xFF7C4DDB),
+                  ]),
+                  star,
+                ],
               ),
-            ],
+            ),
           ),
         ],
       ),

@@ -52,7 +52,7 @@ void main() {
       AppStrings.english.privacyPolicyText.length,
     );
     // The game's name stays the same.
-    expect(AppStrings.arabic.appName, 'Dress Up Star');
+    expect(AppStrings.arabic.appName, 'Twinkle Doll Dress Up');
     expect(AppStrings.arabic.mathQuestion(6, 7), contains('6 × 7'));
   });
 
@@ -76,8 +76,11 @@ void main() {
     final play = find.byKey(const Key('play_button'));
     expect(directionOf(tester, play), TextDirection.rtl);
     expect(find.bySemanticsLabel('العب'), findsOneWidget);
-    // The name stays "Dress Up Star".
-    expect(find.bySemanticsLabel(RegExp('^Dress Up Star')), findsOneWidget);
+    // The name stays "Twinkle Doll Dress Up".
+    expect(
+      find.bySemanticsLabel(RegExp('^Twinkle Doll Dress Up')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a French phone falls back to English', (tester) async {

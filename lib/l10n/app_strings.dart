@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// The game itself has no reading: these are the parents' screens and the
 /// spoken labels of the buttons (for screen readers). The game's name,
-/// "Dress Up Star", stays the same in every language.
+/// "Twinkle Doll Dress Up", stays the same in every language.
 class AppStrings {
   const AppStrings._(this.languageCode, this._words);
 
@@ -31,7 +31,7 @@ class AppStrings {
   String _get(String key) => _words[key] ?? _en[key]!;
 
   // Game buttons (spoken by screen readers).
-  String get appName => 'Dress Up Star';
+  String get appName => 'Twinkle Doll Dress Up';
   String get play => _get('play');
   String get close => _get('close');
   String get done => _get('done');
@@ -252,7 +252,7 @@ class AppStrings {
   static const _privacyEn = [
     (
       'Summary',
-      'Dress Up Star does not collect, store on a server, or share any '
+      'Twinkle Doll Dress Up does not collect, store on a server, or share any '
           'personal information or any other data. It has no ads, no '
           'analytics, no in-app purchases, no accounts and no links to '
           'websites or other apps.',
@@ -287,7 +287,7 @@ class AppStrings {
   static const _privacyAr = [
     (
       'ملخص',
-      'لعبة Dress Up Star لا تجمع أي معلومات شخصية أو أي بيانات أخرى، ولا '
+      'لعبة Twinkle Doll Dress Up لا تجمع أي معلومات شخصية أو أي بيانات أخرى، ولا '
           'تحفظها على أي خادم، ولا تشاركها مع أحد. لا توجد فيها إعلانات ولا '
           'أدوات تحليل ولا مشتريات داخل التطبيق ولا حسابات ولا روابط لمواقع '
           'أو تطبيقات أخرى.',

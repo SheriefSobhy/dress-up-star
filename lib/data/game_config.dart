@@ -1,5 +1,5 @@
 // =============================================================================
-//  DRESS UP STAR - GAME CONFIG
+//  TWINKLE DOLL DRESS UP - GAME CONFIG
 //
 //  Everything the player can choose lives in this file.
 //

@@ -74,7 +74,7 @@ class _DressUpStarAppState extends State<DressUpStarApp> {
     return ListenableBuilder(
       listenable: _settings,
       builder: (context, _) => MaterialApp(
-        title: 'Dress Up Star',
+        title: 'Twinkle Doll Dress Up',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFFF8FC7)),

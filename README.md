@@ -1,4 +1,4 @@
-# Dress Up Star ⭐
+# Twinkle Doll Dress Up ⭐
 
 A cute dress-up game for little kids, made with Flutter. No ads, no timers,
 no reading needed and no way to lose.
@@ -175,7 +175,7 @@ accessories) and `dart run tool/generate_room_art.dart` (room things).
 
 English and Arabic (right to left). The phone's language is used unless a
 parent picks one. All words are in `lib/l10n/app_strings.dart`; the game's
-name stays "Dress Up Star". Fredoka has no Arabic letters, so phones show
+name stays "Twinkle Doll Dress Up". Fredoka has no Arabic letters, so phones show
 Arabic in their own font.
 
 ## First-time tutorial

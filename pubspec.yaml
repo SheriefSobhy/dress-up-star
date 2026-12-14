@@ -1,5 +1,5 @@
 name: dress_up_star
-description: "Dress Up Star - a doll dress-up game for little kids."
+description: "Twinkle Doll Dress Up - a doll dress-up game for little kids."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
