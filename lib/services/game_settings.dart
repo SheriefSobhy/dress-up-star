@@ -30,6 +30,22 @@ class GameSettings {
   static Future<void> setTutorialSeen(bool seen) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(tutorialSeenKey, seen);
+    // "Show the how-to-play again" also brings back the dress design hand.
+    if (!seen) await prefs.remove(designGuideSeenKey);
+  }
+
+  static const designGuideSeenKey = 'design_guide_seen';
+
+  /// True once a dress design was saved: the pointing hand on the design
+  /// screen is not needed any more.
+  static Future<bool> designGuideSeen() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(designGuideSeenKey) ?? false;
+  }
+
+  static Future<void> markDesignGuideSeen() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(designGuideSeenKey, true);
   }
 
   static const challengeStarsKey = 'challenge_stars';
@@ -62,5 +78,6 @@ class GameSettings {
     await prefs.remove(LooksStorage.storageKey);
     await prefs.remove(DollsStorage.storageKey);
     await prefs.remove(RoomStorage.storageKey);
+    await prefs.remove(designGuideSeenKey);
   }
 }

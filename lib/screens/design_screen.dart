@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -14,14 +15,17 @@ import '../painting/shapes.dart';
 import '../painting/sparkle_painter.dart';
 import '../services/designs_storage.dart';
 import '../services/game_audio.dart';
+import '../services/game_settings.dart';
 import '../widgets/art_image.dart';
 import '../widgets/big_round_button.dart';
+import '../widgets/tutorial_overlay.dart';
 
-/// "Design your own dress": pictures only.
+/// "Design your own dress": pictures, with one short word under each button.
 ///
 /// Step 1 picks a dress shape, step 2 paints it with a finger, step 3 adds
 /// patterns and stickers. The green check saves the design and pops it back
-/// to the caller.
+/// to the caller. Until a first dress is saved, a pointing hand shows what to
+/// tap next.
 class DesignScreen extends StatefulWidget {
   const DesignScreen({
     super.key,
@@ -101,6 +105,18 @@ class _DesignScreenState extends State<DesignScreen>
 
   late final AnimationController _done;
 
+  /// The pointing hand is shown (a new dress, and none was ever saved).
+  bool _guide = false;
+
+  /// Where the hand can point.
+  final GlobalKey _guideShape = GlobalKey();
+  final GlobalKey _guideCanvas = GlobalKey();
+  final GlobalKey _guidePaintTab = GlobalKey();
+  final GlobalKey _guideDecorateTab = GlobalKey();
+  final GlobalKey _guidePattern = GlobalKey();
+  final GlobalKey _guideSticker = GlobalKey();
+  final GlobalKey _guideDone = GlobalKey();
+
   GameAudio get _audio => widget.audio;
   List<DesignOp> get _ops => _design.ops;
   bool get _lite => GameMotion.lite.value;
@@ -118,6 +134,59 @@ class _DesignScreenState extends State<DesignScreen>
     // Editing starts at the paint step; a new dress at the shapes.
     if (initial != null) _step = _Step.paint;
     _DressPainter.warmUp(_tick);
+    if (initial == null) _startGuide();
+  }
+
+  Future<void> _startGuide() async {
+    if (await GameSettings.designGuideSeen() || !mounted) return;
+    setState(() => _guide = true);
+  }
+
+  // ---------------------------------------------------------------- guide
+
+  /// What the hand points at, worked out from what she has done so far: a
+  /// shape, then paint, then decorate, then the green check.
+  GlobalKey _guideTarget() {
+    if (_step == _Step.shape) return _guideShape;
+    if (_float != null || _ops.any((o) => o is PatternOp || o is StickerOp)) {
+      return _guideDone;
+    }
+    final painted = _ops.any((o) => o is StrokeOp || o is FillOp);
+    if (_step == _Step.paint) {
+      return painted ? _guideDecorateTab : _guideCanvas;
+    }
+    if (!painted) return _guidePaintTab;
+    return _deco == _Deco.pattern ? _guidePattern : _guideSticker;
+  }
+
+  Rect? _guideRect(GlobalKey target) {
+    // Runs while painting: a part being removed this frame is skipped.
+    final box = target.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) return null;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
+    if (target != _guideCanvas) return rect;
+    // A finger stroke across the skirt.
+    return Rect.fromCenter(
+      center: Offset(rect.center.dx, rect.top + rect.height * 0.68),
+      width: rect.width * 0.7,
+      height: 40,
+    );
+  }
+
+  /// The hand, out of the way while she is drawing.
+  Widget _guideHand() {
+    return ValueListenableBuilder<int>(
+      valueListenable: _tick,
+      builder: (context, _, _) {
+        if (_pointer != null) return const SizedBox.shrink();
+        final target = _guideTarget();
+        return PointingHand(
+          key: const Key('design_guide'),
+          swipe: target == _guideCanvas,
+          targetOf: () => _guideRect(target),
+        );
+      },
+    );
   }
 
   @override
@@ -452,6 +521,7 @@ class _DesignScreenState extends State<DesignScreen>
       return;
     }
     _audio.play(Sfx.cheer);
+    unawaited(GameSettings.markDesignGuideSeen());
     _done.duration = Duration(milliseconds: _lite ? 600 : 1500);
     await _done.forward(from: 0);
     if (mounted) Navigator.of(context).pop(_design);
@@ -485,6 +555,7 @@ class _DesignScreenState extends State<DesignScreen>
               ],
             ),
           ),
+          if (_guide && !_saving) _guideHand(),
           if (_saving) _celebration(),
         ],
       ),
@@ -494,15 +565,40 @@ class _DesignScreenState extends State<DesignScreen>
   Widget _topBar(AppStrings strings, bool small) {
     final size = small ? 48.0 : 54.0;
     final editing = _step != _Step.shape;
+    Widget button({
+      required Key key,
+      required IconData icon,
+      required Color color,
+      required String word,
+      required double size,
+      required VoidCallback onTap,
+      Key? guide,
+    }) => _Labeled(
+      width: 72,
+      word: word,
+      onTap: onTap,
+      child: KeyedSubtree(
+        key: guide,
+        child: BigRoundButton(
+          key: key,
+          icon: icon,
+          color: color,
+          semanticLabel: word,
+          size: size,
+          onTap: onTap,
+        ),
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          BigRoundButton(
+          button(
             key: const Key('design_close'),
             icon: Icons.close_rounded,
             color: const Color(0xFFB79CFF),
-            semanticLabel: strings.close,
+            word: strings.designClose,
             size: size,
             onTap: () {
               _audio.play(Sfx.tap);
@@ -511,22 +607,22 @@ class _DesignScreenState extends State<DesignScreen>
           ),
           const Spacer(),
           if (editing) ...[
-            BigRoundButton(
+            button(
               key: const Key('design_undo'),
               icon: Icons.undo_rounded,
               color: const Color(0xFFFFB347),
-              semanticLabel: strings.back,
+              word: strings.designUndo,
               size: size,
               onTap: _undo,
             ),
-            const SizedBox(width: 12),
-            BigRoundButton(
+            button(
               key: const Key('design_save'),
               icon: Icons.check_rounded,
               color: const Color(0xFF3FBF55),
-              semanticLabel: strings.done,
+              word: strings.designDone,
               size: size + 6,
               onTap: _save,
+              guide: _guideDone,
             ),
           ],
         ],
@@ -536,38 +632,53 @@ class _DesignScreenState extends State<DesignScreen>
 
   Widget _tabBar(AppStrings strings, bool small) {
     final size = small ? 50.0 : 56.0;
-    Widget tab(Key key, _Step step, IconData icon, Color color, String label) {
+    Widget tab(
+      Key key,
+      _Step step,
+      IconData icon,
+      Color color,
+      String word, [
+      Key? guide,
+    ]) {
       final selected = _step == step;
-      return AnimatedScale(
-        scale: selected ? 1.12 : 1,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutBack,
-        child: Opacity(
-          opacity: selected ? 1 : 0.75,
-          child: _GlossyButton(
-            key: key,
-            size: size,
-            color: color,
-            selected: selected,
-            semanticLabel: label,
-            onTap: () => _goTo(step),
-            child: Icon(icon, color: Colors.white, size: size * 0.52),
+      return Expanded(
+        child: _Labeled(
+          word: word,
+          onTap: () => _goTo(step),
+          child: KeyedSubtree(
+            key: guide,
+            child: AnimatedScale(
+              scale: selected ? 1.12 : 1,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutBack,
+              child: Opacity(
+                opacity: selected ? 1 : 0.75,
+                child: _GlossyButton(
+                  key: key,
+                  size: size,
+                  color: color,
+                  selected: selected,
+                  semanticLabel: word,
+                  onTap: () => _goTo(step),
+                  child: Icon(icon, color: Colors.white, size: size * 0.52),
+                ),
+              ),
+            ),
           ),
         ),
       );
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           tab(
             const Key('step_shape'),
             _Step.shape,
             Icons.checkroom_rounded,
             const Color(0xFF7CB8FF),
-            strings.design,
+            strings.designShape,
           ),
           tab(
             const Key('step_paint'),
@@ -575,6 +686,7 @@ class _DesignScreenState extends State<DesignScreen>
             Icons.brush_rounded,
             const Color(0xFFFF6FA5),
             strings.paint,
+            _guidePaintTab,
           ),
           tab(
             const Key('step_decorate'),
@@ -582,6 +694,7 @@ class _DesignScreenState extends State<DesignScreen>
             Icons.auto_awesome_rounded,
             const Color(0xFFB079F2),
             strings.decorate,
+            _guideDecorateTab,
           ),
         ],
       ),
@@ -620,7 +733,10 @@ class _DesignScreenState extends State<DesignScreen>
               alignment: WrapAlignment.center,
               children: [
                 for (final shape in DesignShape.values)
-                  _shapeCard(shape, cardW, cardH),
+                  KeyedSubtree(
+                    key: shape == DesignShape.values.first ? _guideShape : null,
+                    child: _shapeCard(shape, cardW, cardH),
+                  ),
               ],
             ),
           );
@@ -703,6 +819,7 @@ class _DesignScreenState extends State<DesignScreen>
               );
               return Center(
                 child: SizedBox.fromSize(
+                  key: _guideCanvas,
                   size: size,
                   child: Listener(
                     key: const Key('dress_canvas'),
@@ -731,10 +848,33 @@ class _DesignScreenState extends State<DesignScreen>
 
   Widget _paintPanel(bool small) {
     final size = small ? 46.0 : 52.0;
-    Widget brush(int i) => _GlossyButton(
+    final strings = AppStrings.of(context);
+    Widget tool({
+      required Key key,
+      required Color color,
+      required String word,
+      required bool selected,
+      required VoidCallback onTap,
+      required Widget child,
+    }) => Expanded(
+      child: _Labeled(
+        word: word,
+        onTap: onTap,
+        child: _GlossyButton(
+          key: key,
+          size: size,
+          color: color,
+          selected: selected,
+          semanticLabel: word,
+          onTap: onTap,
+          child: child,
+        ),
+      ),
+    );
+    Widget brush(int i, String word) => tool(
       key: Key('brush_$i'),
-      size: size,
       color: const Color(0xFFFFB6DA),
+      word: word,
       selected: _tool == _Tool.brush && _brush == i,
       onTap: () {
         _audio.play(Sfx.tap);
@@ -757,13 +897,14 @@ class _DesignScreenState extends State<DesignScreen>
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            for (var i = 0; i < 3; i++) brush(i),
-            _GlossyButton(
+            brush(0, strings.brushSmall),
+            brush(1, strings.brushMiddle),
+            brush(2, strings.brushBig),
+            tool(
               key: const Key('tool_bucket'),
-              size: size,
               color: const Color(0xFF7CB8FF),
+              word: strings.toolFill,
               selected: _tool == _Tool.bucket,
               onTap: () {
                 _audio.play(Sfx.tap);
@@ -775,10 +916,10 @@ class _DesignScreenState extends State<DesignScreen>
                 size: size * 0.55,
               ),
             ),
-            _GlossyButton(
+            tool(
               key: const Key('tool_eraser'),
-              size: size,
               color: const Color(0xFFB79CFF),
+              word: strings.toolEraser,
               selected: _tool == _Tool.eraser,
               onTap: () {
                 _audio.play(Sfx.tap);
@@ -788,7 +929,7 @@ class _DesignScreenState extends State<DesignScreen>
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         _palette(small),
         const SizedBox(height: 6),
       ],
@@ -796,88 +937,112 @@ class _DesignScreenState extends State<DesignScreen>
   }
 
   Widget _decoratePanel(bool small) {
-    // Seven buttons share a row in the sticker view.
+    // The size that once fitted seven buttons in a row.
     final size = math.min(48.0, (MediaQuery.sizeOf(context).width - 48) / 7);
-    final modes = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _GlossyButton(
-          key: const Key('deco_pattern'),
-          size: size,
-          color: const Color(0xFF5CCB6A),
-          selected: _deco == _Deco.pattern,
-          onTap: () {
-            _commitFloat();
-            _audio.play(Sfx.tap);
-            setState(() => _deco = _Deco.pattern);
-          },
-          child: Icon(
-            Icons.grain_rounded,
-            color: Colors.white,
-            size: size * 0.6,
+    final strings = AppStrings.of(context);
+    Widget button({
+      required Key key,
+      required Color color,
+      required String word,
+      required VoidCallback onTap,
+      required Widget child,
+      double? side,
+      bool selected = false,
+      Key? guide,
+    }) => Expanded(
+      child: _Labeled(
+        word: word,
+        onTap: onTap,
+        child: KeyedSubtree(
+          key: guide,
+          child: _GlossyButton(
+            key: key,
+            size: side ?? size,
+            color: color,
+            selected: selected,
+            semanticLabel: word,
+            onTap: onTap,
+            child: child,
           ),
         ),
-        const SizedBox(width: 6),
-        _GlossyButton(
-          key: const Key('deco_sticker'),
-          size: size,
-          color: const Color(0xFFFF8FC7),
-          selected: _deco == _Deco.sticker,
-          onTap: () {
-            _audio.play(Sfx.tap);
-            setState(() => _deco = _Deco.sticker);
-          },
-          child: Icon(
-            Icons.favorite_rounded,
-            color: Colors.white,
-            size: size * 0.55,
-          ),
-        ),
-      ],
+      ),
     );
+    final modes = [
+      button(
+        key: const Key('deco_pattern'),
+        color: const Color(0xFF5CCB6A),
+        word: strings.decoPattern,
+        selected: _deco == _Deco.pattern,
+        onTap: () {
+          _commitFloat();
+          _audio.play(Sfx.tap);
+          setState(() => _deco = _Deco.pattern);
+        },
+        child: Icon(Icons.grain_rounded, color: Colors.white, size: size * 0.6),
+      ),
+      button(
+        key: const Key('deco_sticker'),
+        color: const Color(0xFFFF8FC7),
+        word: strings.decoSticker,
+        selected: _deco == _Deco.sticker,
+        onTap: () {
+          _audio.play(Sfx.tap);
+          setState(() => _deco = _Deco.sticker);
+        },
+        child: Icon(
+          Icons.favorite_rounded,
+          color: Colors.white,
+          size: size * 0.55,
+        ),
+      ),
+      // Sets the two kinds of decoration apart from their settings.
+      const SizedBox(width: 8),
+    ];
     if (_deco == _Deco.pattern) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              modes,
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final area in DesignArea.values) ...[
-                    _GlossyButton(
-                      key: Key('area_${area.name}'),
-                      size: size,
-                      color: const Color(0xFFFFD84D),
-                      selected: _area == area,
-                      onTap: () {
-                        _audio.play(Sfx.tap);
-                        setState(() => _area = area);
-                      },
-                      child: CustomPaint(
-                        size: Size.square(size * 0.7),
-                        painter: _AreaIcon(_design.shape, area),
-                      ),
-                    ),
-                    if (area != DesignArea.values.last)
-                      const SizedBox(width: 6),
-                  ],
-                ],
-              ),
+              ...modes,
+              for (final area in DesignArea.values)
+                button(
+                  key: Key('area_${area.name}'),
+                  color: const Color(0xFFFFD84D),
+                  word: switch (area) {
+                    DesignArea.bodice => strings.areaBodice,
+                    DesignArea.skirt => strings.areaSkirt,
+                    DesignArea.sleeves => strings.areaSleeves,
+                    DesignArea.trim => strings.areaTrim,
+                  },
+                  selected: _area == area,
+                  onTap: () {
+                    _audio.play(Sfx.tap);
+                    setState(() => _area = area);
+                  },
+                  child: CustomPaint(
+                    size: Size.square(size * 0.7),
+                    painter: _AreaIcon(_design.shape, area),
+                  ),
+                ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               for (final p in _patterns)
-                _GlossyButton(
+                button(
                   key: Key('pattern_${p.name}'),
-                  size: size + 6,
+                  side: size + 6,
                   color: const Color(0xFF6FA8F0),
+                  word: switch (p) {
+                    ItemPattern.dots => strings.patternDots,
+                    ItemPattern.stars => strings.patternStars,
+                    ItemPattern.hearts => strings.patternHearts,
+                    _ => strings.patternStripes,
+                  },
                   onTap: () => _applyPattern(p),
+                  guide: p == _patterns.first ? _guidePattern : null,
                   child: CustomPaint(
                     size: Size.square(size * 0.75),
                     painter: _PatternIcon(p),
@@ -885,7 +1050,7 @@ class _DesignScreenState extends State<DesignScreen>
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           _palette(small),
           const SizedBox(height: 6),
         ],
@@ -895,31 +1060,13 @@ class _DesignScreenState extends State<DesignScreen>
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            modes,
-            for (final kind in DressSticker.values)
-              _GlossyButton(
-                key: Key('sticker_${kind.name}'),
-                size: size,
-                color: const Color(0xFFFFF0F8),
-                onTap: () => _newSticker(kind),
-                child: SvgPicture.string(
-                  stickerPictureSvg(kind),
-                  width: size * 0.8,
-                  height: size * 0.8,
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            _GlossyButton(
+            ...modes,
+            button(
               key: const Key('sticker_smaller'),
-              size: size + 4,
+              side: size + 4,
               color: const Color(0xFF7CB8FF),
+              word: strings.stickerSmaller,
               onTap: () => _resize(-1),
               child: Icon(
                 Icons.remove_rounded,
@@ -927,10 +1074,11 @@ class _DesignScreenState extends State<DesignScreen>
                 size: size * 0.7,
               ),
             ),
-            _GlossyButton(
+            button(
               key: const Key('sticker_bigger'),
-              size: size + 4,
+              side: size + 4,
               color: const Color(0xFF5CCB6A),
+              word: strings.stickerBigger,
               onTap: () => _resize(1),
               child: Icon(
                 Icons.add_rounded,
@@ -938,10 +1086,11 @@ class _DesignScreenState extends State<DesignScreen>
                 size: size * 0.7,
               ),
             ),
-            _GlossyButton(
+            button(
               key: const Key('sticker_remove'),
-              size: size + 4,
+              side: size + 4,
               color: const Color(0xFFFF6B8B),
+              word: strings.stickerRemove,
               onTap: _removeSticker,
               child: Icon(
                 Icons.delete_rounded,
@@ -949,6 +1098,31 @@ class _DesignScreenState extends State<DesignScreen>
                 size: size * 0.6,
               ),
             ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            for (final kind in DressSticker.values)
+              button(
+                key: Key('sticker_${kind.name}'),
+                side: size + 4,
+                color: const Color(0xFFFFF0F8),
+                word: switch (kind) {
+                  DressSticker.bow => strings.stickerBow,
+                  DressSticker.flower => strings.stickerFlower,
+                  DressSticker.gem => strings.stickerGem,
+                  DressSticker.lace => strings.stickerLace,
+                  DressSticker.heart => strings.stickerHeart,
+                },
+                onTap: () => _newSticker(kind),
+                guide: kind == DressSticker.values.first ? _guideSticker : null,
+                child: SvgPicture.string(
+                  stickerPictureSvg(kind),
+                  width: size * 0.8,
+                  height: size * 0.8,
+                ),
+              ),
           ],
         ),
         const SizedBox(height: 8),
@@ -1218,6 +1392,67 @@ class _DressPainter extends CustomPainter {
 }
 
 // ----------------------------------------------------------------- widgets
+
+/// A button with its short word under it. Tapping the word works too.
+class _Labeled extends StatelessWidget {
+  const _Labeled({
+    required this.word,
+    required this.onTap,
+    required this.child,
+    this.width,
+  });
+
+  final String word;
+  final VoidCallback onTap;
+  final Widget child;
+
+  /// How wide the word may be (null: as wide as the space given).
+  final double? width;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            child,
+            const SizedBox(height: 3),
+            // The button already says the word to screen readers.
+            ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                // A long word gets smaller instead of being cut.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    word,
+                    maxLines: 1,
+                    // Large text grows the words only so far, so the dress
+                    // keeps its room on small phones.
+                    textScaler: MediaQuery.textScalerOf(
+                      context,
+                    ).clamp(maxScaleFactor: 1.3),
+                    style: const TextStyle(
+                      color: _ink,
+                      fontSize: 13,
+                      height: 1.15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// A glossy rounded button with a picture in it.
 class _GlossyButton extends StatelessWidget {

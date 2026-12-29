@@ -100,7 +100,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
               key: Key('tutorial_${widget.step.name}'),
               size: Size.infinite,
               painter: _FingerPainter(
-                step: widget.step,
+                swipe: widget.step == TutorialStep.scrollBar,
                 // Looked up while painting, when everything is laid out.
                 target: () {
                   final box = context.findRenderObject() as RenderBox?;
@@ -136,17 +136,97 @@ class _TutorialOverlayState extends State<TutorialOverlay>
   }
 }
 
+/// The tutorial's pointing hand on its own, for other screens: it taps (or
+/// slides across) whatever [targetOf] points at. Touches go through it. With
+/// less motion (lite mode or the phone's setting) the hand stands still.
+class PointingHand extends StatefulWidget {
+  const PointingHand({super.key, required this.targetOf, this.swipe = false});
+
+  /// Where on the screen (global coordinates) to point, or null to hide.
+  final Rect? Function() targetOf;
+  final bool swipe;
+
+  @override
+  State<PointingHand> createState() => _PointingHandState();
+}
+
+class _PointingHandState extends State<PointingHand>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _clock = AnimationController(
+    vsync: this,
+    duration: _TutorialOverlayState._loop,
+    value: 0.45,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    GameMotion.lite.addListener(_sync);
+    // The targets are known once the screen is laid out.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  void _sync() {
+    if (GameMotion.idleLoops && !MediaQuery.disableAnimationsOf(context)) {
+      if (!_clock.isAnimating) _clock.repeat();
+    } else {
+      _clock.stop();
+      _clock.value = 0.45;
+    }
+  }
+
+  @override
+  void dispose() {
+    GameMotion.lite.removeListener(_sync);
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _clock,
+        builder: (context, _) => CustomPaint(
+          size: Size.infinite,
+          painter: _FingerPainter(
+            swipe: widget.swipe,
+            target: () {
+              final box = context.findRenderObject() as RenderBox?;
+              final target = widget.targetOf();
+              if (box == null || !box.hasSize || target == null) return null;
+              return target.shift(-box.localToGlobal(Offset.zero));
+            },
+            t: _clock.value,
+            rtl: rtl,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Draws the pointing hand, a glowing ring on the target and, for a tap,
 /// a ripple when the finger touches.
 class _FingerPainter extends CustomPainter {
   _FingerPainter({
-    required this.step,
+    required this.swipe,
     required this.target,
     required this.t,
     required this.rtl,
   });
 
-  final TutorialStep step;
+  /// Slide across the target instead of tapping it.
+  final bool swipe;
   final Rect? Function() target;
 
   /// 0..1 through one loop.
@@ -161,7 +241,6 @@ class _FingerPainter extends CustomPainter {
     if (target == null) return;
     final unit = math.min(size.width, 420.0) / 390;
     final handSize = 64.0 * unit;
-    final swipe = step == TutorialStep.scrollBar;
 
     // Where the fingertip is, and how pressed it is (0 up, 1 touching).
     Offset tip;

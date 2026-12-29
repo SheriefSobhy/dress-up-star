@@ -3,8 +3,9 @@ import 'package:flutter/widgets.dart';
 
 /// Every word in the game, in English and Arabic.
 ///
-/// The game itself has no reading: these are the parents' screens and the
-/// spoken labels of the buttons (for screen readers). The game's name,
+/// The game needs no reading: these are the parents' screens, the spoken
+/// labels of the buttons (for screen readers) and the short words under the
+/// dress design buttons. The game's name,
 /// "Twinkle Doll Dress Up", stays the same in every language.
 class AppStrings {
   const AppStrings._(this.languageCode, this._words);
@@ -33,6 +34,35 @@ class AppStrings {
   // Game buttons (spoken by screen readers).
   String get appName => 'Twinkle Doll Dress Up';
   String get play => _get('play');
+  // The words under the buttons of the dress design screen.
+  String get designShape => _get('designShape');
+  String get designClose => _get('designClose');
+  String get designUndo => _get('designUndo');
+  String get designDone => _get('designDone');
+  String get brushSmall => _get('brushSmall');
+  String get brushMiddle => _get('brushMiddle');
+  String get brushBig => _get('brushBig');
+  String get toolFill => _get('toolFill');
+  String get toolEraser => _get('toolEraser');
+  String get decoPattern => _get('decoPattern');
+  String get decoSticker => _get('decoSticker');
+  String get areaBodice => _get('areaBodice');
+  String get areaSkirt => _get('areaSkirt');
+  String get areaSleeves => _get('areaSleeves');
+  String get areaTrim => _get('areaTrim');
+  String get patternDots => _get('patternDots');
+  String get patternStars => _get('patternStars');
+  String get patternHearts => _get('patternHearts');
+  String get patternStripes => _get('patternStripes');
+  String get stickerBow => _get('stickerBow');
+  String get stickerFlower => _get('stickerFlower');
+  String get stickerGem => _get('stickerGem');
+  String get stickerLace => _get('stickerLace');
+  String get stickerHeart => _get('stickerHeart');
+  String get stickerSmaller => _get('stickerSmaller');
+  String get stickerBigger => _get('stickerBigger');
+  String get stickerRemove => _get('stickerRemove');
+
   String get close => _get('close');
   String get done => _get('done');
   String get room => _get('room');
@@ -108,6 +138,33 @@ class AppStrings {
   static const supportEmail = 'support@dhsinteractive.com';
 
   static const _en = {
+    'designShape': 'Shape',
+    'designClose': 'Close',
+    'designUndo': 'Undo',
+    'designDone': 'Done',
+    'brushSmall': 'Small',
+    'brushMiddle': 'Middle',
+    'brushBig': 'Big',
+    'toolFill': 'Fill',
+    'toolEraser': 'Eraser',
+    'decoPattern': 'Pattern',
+    'decoSticker': 'Sticker',
+    'areaBodice': 'Top',
+    'areaSkirt': 'Skirt',
+    'areaSleeves': 'Arms',
+    'areaTrim': 'Edge',
+    'patternDots': 'Dots',
+    'patternStars': 'Stars',
+    'patternHearts': 'Hearts',
+    'patternStripes': 'Lines',
+    'stickerBow': 'Bow',
+    'stickerFlower': 'Flower',
+    'stickerGem': 'Gem',
+    'stickerLace': 'Lace',
+    'stickerHeart': 'Heart',
+    'stickerSmaller': 'Smaller',
+    'stickerBigger': 'Bigger',
+    'stickerRemove': 'Remove',
     'play': 'Play',
     'close': 'Close',
     'done': 'Done',
@@ -178,6 +235,33 @@ class AppStrings {
   };
 
   static const _ar = {
+    'designShape': 'شكل',
+    'designClose': 'خروج',
+    'designUndo': 'تراجع',
+    'designDone': 'تم',
+    'brushSmall': 'صغير',
+    'brushMiddle': 'وسط',
+    'brushBig': 'كبير',
+    'toolFill': 'املئي',
+    'toolEraser': 'ممحاة',
+    'decoPattern': 'نقشة',
+    'decoSticker': 'ملصق',
+    'areaBodice': 'فوق',
+    'areaSkirt': 'تنورة',
+    'areaSleeves': 'أكمام',
+    'areaTrim': 'طرف',
+    'patternDots': 'نقط',
+    'patternStars': 'نجوم',
+    'patternHearts': 'قلوب',
+    'patternStripes': 'خطوط',
+    'stickerBow': 'فيونكة',
+    'stickerFlower': 'وردة',
+    'stickerGem': 'جوهرة',
+    'stickerLace': 'دانتيل',
+    'stickerHeart': 'قلب',
+    'stickerSmaller': 'أصغر',
+    'stickerBigger': 'أكبر',
+    'stickerRemove': 'حذف',
     'play': 'العب',
     'close': 'إغلاق',
     'done': 'تم',

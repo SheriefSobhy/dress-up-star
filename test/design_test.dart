@@ -54,9 +54,16 @@ List<int> _at(ByteData data, Offset p) {
   return [for (var k = 0; k < 4; k++) data.getUint8(i + k)];
 }
 
-/// Any text on the design screen (there must be none: pictures only).
-Finder _texts() =>
-    find.descendant(of: find.byType(DesignScreen), matching: find.byType(Text));
+/// The words on the design screen: only the ones under the buttons.
+List<String?> _words(WidgetTester tester) => tester
+    .widgetList<Text>(
+      find.descendant(
+        of: find.byType(DesignScreen),
+        matching: find.byType(Text),
+      ),
+    )
+    .map((t) => t.data)
+    .toList();
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -417,46 +424,59 @@ void main() {
     Future<List<DressDesign>> saved(WidgetTester tester) async =>
         (await tester.runAsync(() => DesignsStorage().load()))!;
 
-    testWidgets('has a Design button and a picture-only editor', (
-      tester,
-    ) async {
-      await start(tester);
-      expect(find.byKey(const Key('design_button')), findsOneWidget);
-      await tap(tester, 'design_button');
-      // Step 1: six big shape cards, no reading.
-      for (final shape in DesignShape.values) {
-        expect(find.byKey(Key('shape_${shape.name}')), findsOneWidget);
-      }
-      expect(_texts(), findsNothing);
-      await tap(tester, 'shape_aline');
-      // Step 2: the tools.
-      for (final key in [
-        'brush_0',
-        'brush_1',
-        'brush_2',
-        'tool_bucket',
-        'tool_eraser',
-        'design_undo',
-        'design_save',
-        'color_0',
-        'color_11',
-        'color_12',
-      ]) {
-        expect(find.byKey(Key(key)), findsOneWidget, reason: key);
-      }
-      expect(_texts(), findsNothing);
-      // Step 3: patterns and stickers.
-      await tap(tester, 'step_decorate');
-      for (final p in ['dots', 'stars', 'hearts', 'stripes']) {
-        expect(find.byKey(Key('pattern_$p')), findsOneWidget);
-      }
-      await tap(tester, 'deco_sticker');
-      for (final k in DressSticker.values) {
-        expect(find.byKey(Key('sticker_${k.name}')), findsOneWidget);
-      }
-      expect(find.byKey(const Key('sticker_remove')), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      'has a Design button and an editor with a word under each button',
+      (tester) async {
+        await start(tester);
+        expect(find.byKey(const Key('design_button')), findsOneWidget);
+        await tap(tester, 'design_button');
+        // Step 1: six big shape cards, just pictures.
+        for (final shape in DesignShape.values) {
+          expect(find.byKey(Key('shape_${shape.name}')), findsOneWidget);
+        }
+        expect(_words(tester), ['Close', 'Shape', 'Paint', 'Decorate']);
+
+        await tap(tester, 'shape_aline');
+        // Step 2: the tools.
+        for (final key in [
+          'brush_0',
+          'brush_1',
+          'brush_2',
+          'tool_bucket',
+          'tool_eraser',
+          'design_undo',
+          'design_save',
+          'color_0',
+          'color_11',
+          'color_12',
+        ]) {
+          expect(find.byKey(Key(key)), findsOneWidget, reason: key);
+        }
+        expect(
+          _words(tester),
+          containsAll([
+            'Undo',
+            'Done',
+            'Small',
+            'Middle',
+            'Big',
+            'Fill',
+            'Eraser',
+          ]),
+        );
+        // Step 3: patterns and stickers.
+        await tap(tester, 'step_decorate');
+        for (final p in ['dots', 'stars', 'hearts', 'stripes']) {
+          expect(find.byKey(Key('pattern_$p')), findsOneWidget);
+        }
+        await tap(tester, 'deco_sticker');
+        for (final k in DressSticker.values) {
+          expect(find.byKey(Key('sticker_${k.name}')), findsOneWidget);
+        }
+        expect(find.byKey(const Key('sticker_remove')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('paint, decorate, save, wear, edit, delete', (tester) async {
       await start(tester);
